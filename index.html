@@ -221,7 +221,7 @@ main{max-width:1400px;margin:0 auto}
 </style>
 </head>
 <body>
-<header><div class="hb"><span class="lg">M</span><div><b>MRR Fotokopi, Print &amp; ATK</b> <span id="st" class="st">● Mode uji</span></div></div><div class="hb"><nav><button class="on" data-a="view" data-v="kasir">Kasir</button><button data-a="view" data-v="riwayat">Riwayat</button><button data-a="view" data-v="laporan">Laporan</button><button data-a="view" data-v="stok">Stok</button></nav><span class="hb"><button class="sw" data-a="pal" data-v="plum" style="background:#3A2F63" title="Plum"></button><button class="sw" data-a="pal" data-v="teal" style="background:#3E8574" title="Teal"></button><button class="sw" data-a="pal" data-v="terra" style="background:#D97D4A" title="Terakota"></button><button class="sw" data-a="pal" data-v="ocean" style="background:#1F5FA8" title="Biru"></button><button class="sw" data-a="pal" data-v="rose" style="background:#A5345C" title="Mawar"></button><button class="sw" data-a="pal" data-v="slate" style="background:#3B4A5A" title="Grafit"></button></span><button class="md" id="fp" data-a="fp" title="Masuk dengan sidik jari">🔒</button><button class="md" id="ey" data-a="eye" title="Tampilkan/sembunyikan untung">🙈</button><button class="md" id="md" data-a="mode" title="Ganti terang/gelap">☾</button></div></header>
+<header><div class="hb"><span class="lg">M</span><div><b>MRR Fotokopi, Print &amp; ATK</b> <span id="st" class="st">● Mode uji</span></div></div><div class="hb"><nav><button class="on" data-a="view" data-v="kasir">Kasir</button><button data-a="view" data-v="riwayat">Riwayat</button><button data-a="view" data-v="laporan">Laporan</button><button data-a="view" data-v="stok">Stok</button></nav><span class="hb"><button class="sw" data-a="pal" data-v="plum" style="background:#3A2F63" title="Plum"></button><button class="sw" data-a="pal" data-v="teal" style="background:#3E8574" title="Teal"></button><button class="sw" data-a="pal" data-v="terra" style="background:#D97D4A" title="Terakota"></button><button class="sw" data-a="pal" data-v="ocean" style="background:#1F5FA8" title="Biru"></button><button class="sw" data-a="pal" data-v="rose" style="background:#A5345C" title="Mawar"></button><button class="sw" data-a="pal" data-v="slate" style="background:#3B4A5A" title="Grafit"></button></span><button class="md" id="fp" data-a="fp" title="Masuk dengan sidik jari">🔒</button><button class="md" id="md" data-a="mode" title="Ganti terang/gelap">☾</button></div></header>
 <main>
   <section>
     <div id="stat" class="stat" title="Ringkasan hari ini"></div>
@@ -295,7 +295,7 @@ let PPOB=[],PPOBID=[],TIER=[],P={};
 let ITEMS=[];
 const TABS=['Jasa','PPOB','ATK'];
 
-let cart=[],active={},uid=0,tab='Jasa',pay={},hist=[],armed=false,tt,nid=0,view='kasir',SD=null,SM=false,fix=null,hq='',SU=false,prevQ={};
+let cart=[],active={},uid=0,tab='Jasa',pay={},hist=[],armed=false,tt,nid=0,view='kasir',SD=null,SM=false,fix=null,hq='',SU=true,prevQ={};
 const tierP=s=>{const t=TIER.find(x=>s>=x.a&&s<=x.b)||TIER[TIER.length-1];return t.per?t.p*s:t.p;};
 
 function calc(l){
@@ -315,7 +315,7 @@ function totals(){
 function addSvc(k,fresh){
   const tier=SVC[k][1]=='tier';let l=null;
   if(tier&&!fresh)l=cart.find(x=>x.id==active[k]);
-  if(!tier)l=cart.find(x=>x.t=='svc'&&x.k==k);
+  if(!tier)l=cart.find(x=>x.t=='svc'&&x.k==k&&x.kr==KRSEL);
   if(l)l.q++;
   else{if(!KRSEL){toast('Pilih kertas yang digunakan dulu (A4, F4, atau bawa sendiri).');return;}l={id:++uid,t:'svc',k,q:1,kr:KRSEL,lb:''};cart.push(l);if(tier)active[k]=l.id;}
   render();
@@ -329,8 +329,8 @@ function addItem(i){
 }
 function lineH(l){
   const c=calc(l);
-  if(l.t=='ppob')return`<div class="ln"><div class="r"><b>${esc(l.n)}</b><span>${num(c.jual)}</span></div><div class="r s"><span>${l.ty=='PPB-002'?'normal '+num(l.asli)+' → jual '+num(l.jl):num(l.asli)+' + admin '+num(l.admin)+((l.jl!=null&&l.jl!=l.asli+l.admin)?' (dibulatkan)':'')} · ${l.pf||'platform belum dipilih'}</span><span>untung ${U(c.jual-l.m)}</span></div>${l.cat?`<div class="s">${esc(l.cat)}</div>`:''}<div class="ctl"><select data-a="pf" data-id="${l.id}"><option value="">Pilih platform</option>${PF.map(v=>`<option${l.pf==v?' selected':''}>${v}</option>`).join('')}</select><button data-a="del" data-id="${l.id}">Hapus</button></div></div>`;
-  if(l.t=='item')return`<div class="ln"><div class="r"><b>${esc(l.n)}</b><span>${num(c.jual)}</span></div><div class="ctl"><button data-a="dec" data-id="${l.id}">−</button><input class="q" type="number" min="1" value="${l.q}" data-a="q" data-id="${l.id}"><button data-a="inc" data-id="${l.id}">+</button><button data-a="del" data-id="${l.id}">Hapus</button></div></div>`;
+  if(l.t=='ppob')return`<div class="ln"><div class="r"><b>${esc(l.n)}</b><span>${num(c.jual)}</span></div><div class="r s"><span>${l.ty=='PPB-002'?'normal '+num(l.asli)+' → jual '+num(l.jl):num(l.asli)+' + admin '+num(l.admin)+((l.jl!=null&&l.jl!=l.asli+l.admin)?' (dibulatkan)':'')} · ${l.pf||'platform belum dipilih'}</span><span>untung ${U(c.jual-l.m)}</span></div>${l.cat?`<div class="s">${esc(l.cat)}</div>`:''}<div class="ctl"><select data-a="pf" data-id="${l.id}"><option value="">Pilih platform</option>${PF.map(v=>`<option${l.pf==v?' selected':''}>${v}</option>`).join('')}</select><button data-a="ppedit" data-id="${l.id}">Ubah</button><button data-a="del" data-id="${l.id}">Hapus</button></div></div>`;
+  if(l.t=='item')return`<div class="ln"><div class="r"><b>${esc(l.n)}</b><span>${num(c.jual)}</span></div><div class="ctl"><button data-a="dec" data-id="${l.id}">−</button><input class="q" type="number" min="1" value="${l.q}" data-a="q" data-id="${l.id}"><button data-a="inc" data-id="${l.id}">+</button>${l.i=='BEBAS'?`<button data-a="bebedit" data-id="${l.id}">Ubah</button>`:''}<button data-a="del" data-id="${l.id}">Hapus</button></div></div>`;
   const tier=SVC[l.k][1]=='tier';
   return`<div class="ln"><div class="r"><b>${SVC[l.k][0]}</b><span>${num(c.jual)}</span></div><div class="s">${l.q} lembar${tier&&active[l.k]==l.id?' · baris aktif':''}${l.kr=='TANPA'?' · tanpa kertas, potongan −'+num(KJ*l.q):''}</div><div class="ctl"><button data-a="dec" data-id="${l.id}">−</button><input class="q" type="number" min="1" value="${l.q}" data-a="q" data-id="${l.id}"><button data-a="inc" data-id="${l.id}">+</button><select data-a="kr" data-id="${l.id}">${l.kr?'':'<option value="">Pilih kertas</option>'}${['A4','F4','TANPA'].map(v=>`<option value="${v}"${l.kr==v?' selected':''}>${v=='TANPA'?'Tanpa kertas (bawa sendiri)':v}</option>`).join('')}</select>${tier?`<input class="lb" placeholder="Label" value="${esc(l.lb)}" data-a="lb" data-id="${l.id}">`:''}<button data-a="del" data-id="${l.id}">Hapus</button></div></div>`;
 }
@@ -395,14 +395,24 @@ function struk(){
   L.push(sep,row('TOTAL',num(t.total)),sep,...wrap(String(P['Teks Penutup Struk']||'Terima kasih').replace(/\.+$/,'')).map(x=>ctr(x)));
   return L.join('\n');
 }
-function openBebas(){
-  M(`<h3>Item Bebas</h3><label>Nama item</label><input id="ib-nama" maxlength="60" placeholder="mis. Ketik dokumen 3 halaman"><label>Harga jual</label><input id="ib-jual" type="number" inputmode="numeric"><label>Modal (boleh 0)</label><input id="ib-modal" type="number" inputmode="numeric" value="0"><div class="r s"><span>Untung</span><span id="ib-untung">Rp0</span></div><div class="btns"><button data-a="close">Batal</button><button class="pri" data-a="bebadd">Tambah</button></div>`);
+function openBebas(e){
+  M(`<h3>Item Bebas</h3><label>Nama item</label><input id="ib-nama" maxlength="60" placeholder="mis. Ketik dokumen 3 halaman"><label>Harga jual</label><input id="ib-jual" type="number" inputmode="numeric"><label>Modal (boleh 0)</label><input id="ib-modal" type="number" inputmode="numeric" value="0"><div class="r s"><span>Untung</span><span id="ib-untung">Rp0</span></div><div class="btns"><button data-a="close">Batal</button><button class="pri" data-a="bebadd"${e?` data-e="${e.id}"`:''}>${e?'Simpan':'Tambah'}</button></div>`);
+  if(e){$('ib-nama').value=e.n;$('ib-jual').value=e.p;$('ib-modal').value=e.m;updBebas();}
   setTimeout(()=>{const e=$('ib-nama');if(e)e.focus();},60);
 }
 function updBebas(){$('ib-untung').textContent=U((+$('ib-jual').value||0)-(+$('ib-modal').value||0));}
-function openPpob(i){
+function openPpob(i,e){
   PPI=i;
-  M(`<h3>${PPOB[i][0]}</h3><label>Detail</label><input id="pd" placeholder="mis. Dana 30.000">${PPOB[i][2]=='pulsa'?'<label>Nominal pulsa</label><input id="pn" type="number" inputmode="numeric" placeholder="mis. 20000">':''}<label>Harga normal (sudah termasuk admin platform)</label><input id="pa" type="number" inputmode="numeric"><label>Biaya admin (keuntunganmu)</label><input id="pm2" type="number" inputmode="numeric" value="${PPOB[i][1]}"><div class="r" style="margin-top:8px"><span>Harga jual (pembeli)${PPOB[i][2]=='terdekat'?' · dibulatkan Rp500':PPOB[i][2]=='naik'?' · dibulatkan naik Rp500':PPOB[i][2]=='pulsa'?' · otomatis, bisa diubah':''}</span>${PPOB[i][2]=='pulsa'?'<input id="pjv" type="number" inputmode="numeric" style="width:130px;text-align:right">':'<b id="pj">Rp0</b>'}</div><label>Modal (yang kamu bayar; ubah kalau ada promo)</label><input id="pmod" type="number" inputmode="numeric"><div class="r s"><span>Untung = admin + hemat promo</span><span id="pu">Rp0</span></div><label>Platform</label><select id="ppf"><option value="">Pilih platform…</option><option>Mitra Shopee</option><option>ShopeePay</option><option>Shopee</option></select><label>Catatan (mis. nomor token)</label><input id="pc"><div class="btns"><button data-a="close">Batal</button><button class="pri" data-a="ppadd" data-i="${i}">Tambah</button></div>`);
+  M(`<h3>${PPOB[i][0]}</h3><label>Detail</label><input id="pd" placeholder="mis. Dana 30.000">${PPOB[i][2]=='pulsa'?'<label>Nominal pulsa</label><input id="pn" type="number" inputmode="numeric" placeholder="mis. 20000">':''}<label>Harga normal (sudah termasuk admin platform)</label><input id="pa" type="number" inputmode="numeric"><label>Biaya admin (keuntunganmu)</label><input id="pm2" type="number" inputmode="numeric" value="${PPOB[i][1]}"><div class="r" style="margin-top:8px"><span>Harga jual (pembeli)${PPOB[i][2]=='terdekat'?' · dibulatkan Rp500':PPOB[i][2]=='naik'?' · dibulatkan naik Rp500':PPOB[i][2]=='pulsa'?' · otomatis, bisa diubah':''}</span>${PPOB[i][2]=='pulsa'?'<input id="pjv" type="number" inputmode="numeric" style="width:130px;text-align:right">':'<b id="pj">Rp0</b>'}</div><label>Modal (yang kamu bayar; ubah kalau ada promo)</label><input id="pmod" type="number" inputmode="numeric"><div class="r s"><span>Untung = admin + hemat promo</span><span id="pu">Rp0</span></div><label>Platform</label><select id="ppf"><option value="">Pilih platform…</option><option>Mitra Shopee</option><option>ShopeePay</option><option>Shopee</option></select><label>Catatan (mis. nomor token)</label><input id="pc"><div class="btns"><button data-a="close">Batal</button><button class="pri" data-a="ppadd" data-i="${i}"${e?` data-e="${e.id}"`:''}>${e?'Simpan':'Tambah'}</button></div>`);
+  if(e){
+    $('pd').value=e.n||'';if($('pn')&&e.pn)$('pn').value=e.pn;
+    $('pa').value=e.asli;$('pm2').value=e.admin;
+    $('pmod').value=e.m;if(e.m!=e.asli)$('pmod').dataset.t=1;
+    $('ppf').value=e.pf||'';$('pc').value=e.cat||'';
+    const pv=$('pjv');
+    if(pv){pv.value=e.jl;if(!e.pn||e.jl!=pulsaP(e.pn,e.asli,e.admin))pv.dataset.t=1;}
+    updatePpob();
+  }
 }
 function updatePpob(e){
   const mo=$('pmod');
@@ -859,7 +869,6 @@ document.addEventListener('click',e=>{
     case'login':PIN=$('pin').value.trim();b.disabled=true;b.textContent='Memuat…';loadAll();break;
     case'view':setView(b.dataset.v);break;
     case'mode':TH.mode=TH.mode=='dark'?'light':'dark';applyTheme();break;
-    case'eye':SU=!SU;if(view=='laporan')renderLap();$('ey').textContent=SU?'👁':'🙈';render();break;
     case'cmin':b.closest('.cart').classList.toggle('min');break;
     case'shopen':if(cart.length)$('sh').hidden=false;break;
     case'shx':$('sh').hidden=true;break;
@@ -889,12 +898,15 @@ document.addEventListener('click',e=>{
     case'item':addItem(b.dataset.i);break;
     case'ppobf':openPpob(+b.dataset.i);break;
     case'bebas':openBebas();break;
+    case'ppedit':{const i=l?PPOBID.indexOf(l.ty):-1;if(i<0){toast('Jenis PPOB tidak ditemukan.');break;}openPpob(i,l);break;}
+    case'bebedit':if(l)openBebas(l);break;
     case'bebadd':{
       const n=$('ib-nama').value.trim(),j=+$('ib-jual').value||0,m=+$('ib-modal').value||0;
       if(!n){toast('Isi nama item dulu.');break;}
       if(!(j>0)){toast('Isi harga jual dulu.');break;}
       if(m<0){toast('Modal tidak boleh minus.');break;}
-      cart.push({id:++uid,t:'item',i:'BEBAS',n,p:j,m,q:1});
+      const eid=+b.dataset.e,tg=eid&&cart.find(x=>x.id==eid);
+      if(tg)Object.assign(tg,{n,p:j,m});else cart.push({id:++uid,t:'item',i:'BEBAS',n,p:j,m,q:1});
       closeM();render();break;
     }
     case'inc':if(l){l.q++;if(l.t=='svc'&&SVC[l.k][1]=='tier')active[l.k]=l.id;render();}break;
@@ -925,7 +937,9 @@ document.addEventListener('click',e=>{
       if(!$('ppf').value){toast('Pilih platform yang digunakan dulu (Mitra Shopee, ShopeePay, atau Shopee).');break;}
       const i=+b.dataset.i;
       const admin=+$('pm2').value||0,jl=PPOB[i][2]=='pulsa'?(+$('pjv').value||pulsaP(+$('pn').value||0,asli,admin)):rndP(asli+admin,PPOB[i][2]);
-      cart.push({id:++uid,t:'ppob',ty:PPOBID[i],n:$('pd').value.trim()||(PPOB[i][2]=='pulsa'&&+$('pn').value?'Pulsa '+num(+$('pn').value):PPOB[i][0]),asli,admin,jl,m:+$('pmod').value||0,pf:$('ppf').value,cat:$('pc').value.trim()});
+      const o={t:'ppob',ty:PPOBID[i],pn:$('pn')?(+$('pn').value||0):0,n:$('pd').value.trim()||(PPOB[i][2]=='pulsa'&&+$('pn').value?'Pulsa '+num(+$('pn').value):PPOB[i][0]),asli,admin,jl,m:+$('pmod').value||0,pf:$('ppf').value,cat:$('pc').value.trim()};
+      const eid=+b.dataset.e,tg=eid&&cart.find(x=>x.id==eid);
+      if(tg)Object.assign(tg,o);else cart.push(Object.assign({id:++uid},o));
       closeM();render();break;
     }
   }
