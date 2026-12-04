@@ -341,6 +341,7 @@ function render(){
     all.push({n:SVC[k][0],c:'Jasa',h:`<button class="tile" data-a="svc" data-k="${k}"><i class="bd">${ini(SVC[k][0])}</i><span>${SVC[k][0]}</span><small>${SVC[k][1]=='tier'?'harga tier otomatis':fmt(SVC[k][3])+' per lembar'}</small></button>`});
     if(k=='fk'||k=='bt'){const n=k=='fk'?'Fotokopi':'Bolak-balik';all.push({n:n+' baru',c:'Jasa',h:`<button class="tile new" data-a="svcnew" data-k="${k}"><i class="bd">+</i><span>${n} baru</span><small>pekerjaan terpisah</small></button>`});}
   });
+  all.push({n:'Item Bebas',c:'Jasa',h:`<button class="tile new" data-a="bebas"><i class="bd">+</i><span>Item Bebas</span><small>nama dan harga diketik sendiri</small></button>`});
   PPOB.forEach((p,i)=>all.push({n:p[0],c:'PPOB',h:`<button class="tile pp" data-a="ppobf" data-i="${i}"><i class="bd">${ini(p[0])}</i><span>${p[0]}</span><small>admin ${fmt(p[1])}</small></button>`}));
   ITEMS.forEach(x=>all.push({n:x[1],c:'ATK',k:x[2],h:`<button class="tile${stkCls(x)}" data-a="item" data-i="${x[0]}"><i class="bd">${ini(x[1])}</i><span>${x[1]}</span><small>${fmt(x[3])} · ${stkTxt(x)}</small></button>`}));
   const q=$('q').value.trim().toLowerCase();
@@ -384,12 +385,21 @@ function struk(){
   cart.forEach(l=>{
     const price=calc(l).jual+(l===last?t.round:0);
     const nm=l.t=='svc'?`${SHORT[l.k]} ${l.q} lembar`:l.t=='item'?(l.q>1?`${l.n} x${l.q}`:l.n):l.n;
-    L.push(row(nm,num(price)));
+    if((l.i||l.idi)=='BEBAS'&&nm.length>W-num(price).length-1){
+      const ws=wrap(nm),ps=num(price),tl=ws.pop();
+      ws.forEach(x=>L.push(x));
+      if(tl.length>W-ps.length-1){L.push(tl);L.push(row('',ps));}else L.push(row(tl,ps));
+    }else L.push(row(nm,num(price)));
     if(l.cat&&(l.t=='ppob'||l.t=='row'))L.push(' '+String(l.cat).slice(0,W-1));
   });
   L.push(sep,row('TOTAL',num(t.total)),sep,...wrap(String(P['Teks Penutup Struk']||'Terima kasih').replace(/\.+$/,'')).map(x=>ctr(x)));
   return L.join('\n');
 }
+function openBebas(){
+  M(`<h3>Item Bebas</h3><label>Nama item</label><input id="bn" maxlength="60" placeholder="mis. Ketik dokumen 3 halaman"><label>Harga jual</label><input id="bj" type="number" inputmode="numeric"><label>Modal (boleh 0)</label><input id="bm" type="number" inputmode="numeric" value="0"><div class="r s"><span>Untung</span><span id="bu">Rp0</span></div><div class="btns"><button data-a="close">Batal</button><button class="pri" data-a="bebadd">Tambah</button></div>`);
+  setTimeout(()=>{const e=$('bn');if(e)e.focus();},60);
+}
+function updBebas(){$('bu').textContent=U((+$('bj').value||0)-(+$('bm').value||0));}
 function openPpob(i){
   PPI=i;
   M(`<h3>${PPOB[i][0]}</h3><label>Detail</label><input id="pd" placeholder="mis. Dana 30.000">${PPOB[i][2]=='pulsa'?'<label>Nominal pulsa</label><input id="pn" type="number" inputmode="numeric" placeholder="mis. 20000">':''}<label>Harga normal (sudah termasuk admin platform)</label><input id="pa" type="number" inputmode="numeric"><label>Biaya admin (keuntunganmu)</label><input id="pm2" type="number" inputmode="numeric" value="${PPOB[i][1]}"><div class="r" style="margin-top:8px"><span>Harga jual (pembeli)${PPOB[i][2]=='terdekat'?' · dibulatkan Rp500':PPOB[i][2]=='naik'?' · dibulatkan naik Rp500':PPOB[i][2]=='pulsa'?' · otomatis, bisa diubah':''}</span>${PPOB[i][2]=='pulsa'?'<input id="pjv" type="number" inputmode="numeric" style="width:130px;text-align:right">':'<b id="pj">Rp0</b>'}</div><label>Modal (yang kamu bayar; ubah kalau ada promo)</label><input id="pmod" type="number" inputmode="numeric"><div class="r s"><span>Untung = admin + hemat promo</span><span id="pu">Rp0</span></div><label>Platform</label><select id="ppf"><option value="">Pilih platform…</option><option>Mitra Shopee</option><option>ShopeePay</option><option>Shopee</option></select><label>Catatan (mis. nomor token)</label><input id="pc"><div class="btns"><button data-a="close">Batal</button><button class="pri" data-a="ppadd" data-i="${i}">Tambah</button></div>`);
@@ -589,7 +599,7 @@ function lapRange(){
   if(LP=='M')return[new Date(now.getFullYear(),now.getMonth(),1),END];
   return[new Date(0),END];
 }
-const grp=(id,j)=>j=='Tip'?'Tip':j=='Pembulatan'?'Jasa':String(id).indexOf('JSA')==0?'Jasa':String(id).indexOf('PPB')==0?'PPOB':'Barang';
+const grp=(id,j)=>j=='Tip'?'Tip':String(id)=='BEBAS'?'Jasa':j=='Pembulatan'?'Jasa':String(id).indexOf('JSA')==0?'Jasa':String(id).indexOf('PPB')==0?'PPOB':'Barang';
 function renderLap(){
   const [a,b]=lapRange(),G=['Jasa','Barang','PPOB','Tip'];
   const rows=LR.map(r=>({id:String(r[0]),at:new Date(r[1]),jenis:r[2],item:String(r[3]),nama:r[4],q:Number(r[6])||0,jual:Number(r[7])||0,untung:Number(r[9])||0,st:r[12]})).filter(r=>r.st!='Void'&&r.at>=a&&r.at<=b);
@@ -627,7 +637,7 @@ function renderLap(){
   $('lav').textContent=avgTxt;
   const cs=$('lch').querySelector('.cs');if(cs)cs.scrollLeft=cs.scrollWidth;
   const it={};
-  rows.filter(r=>r.jenis=='Item').forEach(r=>{const k=r.item||r.nama,o=it[k]=it[k]||{n:NAMA[r.item]||r.nama,kat:KAT[r.item]||'Lainnya',q:0,om:0,un:0};o.q+=r.q;o.om+=r.jual;o.un+=r.untung;});
+  rows.filter(r=>r.jenis=='Item').forEach(r=>{const k=r.item=='BEBAS'?'BEBAS|'+r.nama:(r.item||r.nama),o=it[k]=it[k]||{n:NAMA[r.item]||r.nama,kat:KAT[r.item]||(r.item=='BEBAS'?'Item Bebas':'Lainnya'),q:0,om:0,un:0};o.q+=r.q;o.om+=r.jual;o.un+=r.untung;});
   const LK=$('lk').value||'Semua',LS=$('ls').value||'qty';
   const kats=['Semua',...new Set(Object.values(it).map(o=>o.kat))];
   $('lk').innerHTML=kats.map(k=>`<option${k==LK?' selected':''}>${esc(k)}</option>`).join('');
@@ -878,6 +888,15 @@ document.addEventListener('click',e=>{
     case'svcnew':addSvc(b.dataset.k,true);break;
     case'item':addItem(b.dataset.i);break;
     case'ppobf':openPpob(+b.dataset.i);break;
+    case'bebas':openBebas();break;
+    case'bebadd':{
+      const n=$('bn').value.trim(),j=+$('bj').value||0,m=+$('bm').value||0;
+      if(!n){toast('Isi nama item dulu.');break;}
+      if(!(j>0)){toast('Isi harga jual dulu.');break;}
+      if(m<0){toast('Modal tidak boleh minus.');break;}
+      cart.push({id:++uid,t:'item',i:'BEBAS',n,p:j,m,q:1});
+      closeM();render();break;
+    }
     case'inc':if(l){l.q++;if(l.t=='svc'&&SVC[l.k][1]=='tier')active[l.k]=l.id;render();}break;
     case'dec':if(l){if(l.q>1)l.q--;else cart=cart.filter(x=>x!==l);render();}break;
     case'del':{const keep=JSON.parse(JSON.stringify(cart));cart=cart.filter(x=>x.id!=id);render();toast('Baris dihapus.',['Urungkan',()=>{cart=keep;render();}]);break;}
@@ -924,6 +943,7 @@ document.addEventListener('input',e=>{
   if(id=='q')render();
   else if(id=='hs'){hq=e.target.value;renderHist();}
   else if(id=='recv'){pay.recv=+e.target.value||0;pay.tip=0;updatePay();}
+  else if(id=='bj'||id=='bm')updBebas();
   else if(id=='pa'||id=='pm2'||id=='pmod'||id=='pn'||id=='pjv')updatePpob(e);
 });
 applyTheme();boot();
