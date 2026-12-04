@@ -396,10 +396,10 @@ function struk(){
   return L.join('\n');
 }
 function openBebas(){
-  M(`<h3>Item Bebas</h3><label>Nama item</label><input id="bn" maxlength="60" placeholder="mis. Ketik dokumen 3 halaman"><label>Harga jual</label><input id="bj" type="number" inputmode="numeric"><label>Modal (boleh 0)</label><input id="bm" type="number" inputmode="numeric" value="0"><div class="r s"><span>Untung</span><span id="bu">Rp0</span></div><div class="btns"><button data-a="close">Batal</button><button class="pri" data-a="bebadd">Tambah</button></div>`);
-  setTimeout(()=>{const e=$('bn');if(e)e.focus();},60);
+  M(`<h3>Item Bebas</h3><label>Nama item</label><input id="ib-nama" maxlength="60" placeholder="mis. Ketik dokumen 3 halaman"><label>Harga jual</label><input id="ib-jual" type="number" inputmode="numeric"><label>Modal (boleh 0)</label><input id="ib-modal" type="number" inputmode="numeric" value="0"><div class="r s"><span>Untung</span><span id="ib-untung">Rp0</span></div><div class="btns"><button data-a="close">Batal</button><button class="pri" data-a="bebadd">Tambah</button></div>`);
+  setTimeout(()=>{const e=$('ib-nama');if(e)e.focus();},60);
 }
-function updBebas(){$('bu').textContent=U((+$('bj').value||0)-(+$('bm').value||0));}
+function updBebas(){$('ib-untung').textContent=U((+$('ib-jual').value||0)-(+$('ib-modal').value||0));}
 function openPpob(i){
   PPI=i;
   M(`<h3>${PPOB[i][0]}</h3><label>Detail</label><input id="pd" placeholder="mis. Dana 30.000">${PPOB[i][2]=='pulsa'?'<label>Nominal pulsa</label><input id="pn" type="number" inputmode="numeric" placeholder="mis. 20000">':''}<label>Harga normal (sudah termasuk admin platform)</label><input id="pa" type="number" inputmode="numeric"><label>Biaya admin (keuntunganmu)</label><input id="pm2" type="number" inputmode="numeric" value="${PPOB[i][1]}"><div class="r" style="margin-top:8px"><span>Harga jual (pembeli)${PPOB[i][2]=='terdekat'?' · dibulatkan Rp500':PPOB[i][2]=='naik'?' · dibulatkan naik Rp500':PPOB[i][2]=='pulsa'?' · otomatis, bisa diubah':''}</span>${PPOB[i][2]=='pulsa'?'<input id="pjv" type="number" inputmode="numeric" style="width:130px;text-align:right">':'<b id="pj">Rp0</b>'}</div><label>Modal (yang kamu bayar; ubah kalau ada promo)</label><input id="pmod" type="number" inputmode="numeric"><div class="r s"><span>Untung = admin + hemat promo</span><span id="pu">Rp0</span></div><label>Platform</label><select id="ppf"><option value="">Pilih platform…</option><option>Mitra Shopee</option><option>ShopeePay</option><option>Shopee</option></select><label>Catatan (mis. nomor token)</label><input id="pc"><div class="btns"><button data-a="close">Batal</button><button class="pri" data-a="ppadd" data-i="${i}">Tambah</button></div>`);
@@ -890,7 +890,7 @@ document.addEventListener('click',e=>{
     case'ppobf':openPpob(+b.dataset.i);break;
     case'bebas':openBebas();break;
     case'bebadd':{
-      const n=$('bn').value.trim(),j=+$('bj').value||0,m=+$('bm').value||0;
+      const n=$('ib-nama').value.trim(),j=+$('ib-jual').value||0,m=+$('ib-modal').value||0;
       if(!n){toast('Isi nama item dulu.');break;}
       if(!(j>0)){toast('Isi harga jual dulu.');break;}
       if(m<0){toast('Modal tidak boleh minus.');break;}
@@ -943,7 +943,7 @@ document.addEventListener('input',e=>{
   if(id=='q')render();
   else if(id=='hs'){hq=e.target.value;renderHist();}
   else if(id=='recv'){pay.recv=+e.target.value||0;pay.tip=0;updatePay();}
-  else if(id=='bj'||id=='bm')updBebas();
+  else if(id=='ib-jual'||id=='ib-modal')updBebas();
   else if(id=='pa'||id=='pm2'||id=='pmod'||id=='pn'||id=='pjv')updatePpob(e);
 });
 applyTheme();boot();
