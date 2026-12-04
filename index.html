@@ -279,8 +279,9 @@ main{max-width:1400px;margin:0 auto}
 <div class="lp"><button data-a="lp" data-v="1">Hari ini</button><button class="on" data-a="lp" data-v="W">Minggu ini</button><button data-a="lp" data-v="M">Bulan ini</button><button data-a="lp" data-v="A">Semua</button><button data-a="lrefresh" title="Muat ulang">&#8635;</button></div>
 <div class="lp"><label class="s">Dari <input id="lf" type="date"></label><label class="s">Sampai <input id="lt" type="date"></label></div>
 <div id="lc" class="stat"></div>
-<div class="ic"><h4>Omzet harian</h4><div id="lch" class="chart"></div><div id="lav" class="s"></div><div class="s lti">Ketuk grafik untuk melihat rincian per hari.</div></div>
-<div class="ic"><h4>Untung harian</h4><div id="lch2" class="chart"></div><div id="lav2" class="s"></div><div class="s lti">Ketuk grafik untuk melihat rincian per hari.</div></div>
+<div class="lp"><label class="s">Grafik untuk <select id="lg"></select></label></div>
+<div class="ic"><h4 id="ho">Omzet harian</h4><div id="lch" class="chart"></div><div id="lav" class="s"></div><div class="s lti">Ketuk grafik untuk melihat rincian per hari.</div></div>
+<div class="ic"><h4 id="hu">Untung harian</h4><div id="lch2" class="chart"></div><div id="lav2" class="s"></div><div class="s lti">Ketuk grafik untuk melihat rincian per hari.</div></div>
 <div class="ic"><h4>Barang terjual per item</h4><div class="lp"><select id="lk"></select><select id="ls"><option value="qty">Terbanyak terjual</option><option value="om">Omzet tertinggi</option><option value="un">Untung tertinggi</option></select></div><div id="ltb"></div></div>
 </div></section>
 <div id="sh" class="sh" hidden><div class="shb"><div class="shh"><b>Keranjang</b><button data-a="shx" aria-label="Tutup">✕</button></div><div id="shl" class="shl"></div><div id="shs"></div><div class="btns"><button data-a="clear">Kosongkan</button><button data-a="struk">Struk</button><button class="pri" data-a="pay">Bayar</button></div></div></div>
@@ -626,19 +627,31 @@ function renderLap(){
   const om=rows.reduce((x,r)=>x+r.jual,0),un=rows.reduce((x,r)=>x+r.untung,0),nn=new Set(rows.map(r=>r.id)).size;
   $('lc').innerHTML=`<div><span>Omzet</span><b>${fmt(om)}</b></div><div><span>Untung</span><b>${U(un)}</b></div><div><span>Nota</span><b>${nn}</b></div>`;
   const day={},iso=d=>d.toLocaleDateString('en-CA'),D=k=>new Date(k+'T00:00:00'),todayK=iso(new Date());
-  rows.forEach(r=>{const k=iso(r.at),o=day[k]=day[k]||{Jasa:0,Barang:0,PPOB:0,Tip:0,un:0,n:new Set()};o[grp(r.item,r.jenis)]+=r.jual;o.un+=r.untung;o.n.add(r.id);});
+  const keyOf=r=>r.item=='BEBAS'?'BEBAS|'+r.nama:(r.item||r.nama),katOf=r=>KAT[r.item]||(r.item=='BEBAS'?'Item Bebas':'Lainnya'),nameOf=r=>NAMA[r.item]||r.nama;
+  const gi={};
+  rows.filter(r=>r.jenis=='Item').forEach(r=>{const kt=katOf(r),k=keyOf(r),m=gi[kt]=gi[kt]||{},o=m[k]=m[k]||{n:nameOf(r),om:0};o.om+=r.jual;});
+  let LG=$('lg').value||'';
+  const okv=new Set(['']);Object.entries(gi).forEach(([kt,m])=>{okv.add('k:'+kt);Object.keys(m).forEach(k=>okv.add('i:'+k));});
+  if(!okv.has(LG))LG='';
+  $('lg').innerHTML='<option value="">Semua penjualan</option>'+Object.entries(gi).map(([kt,m])=>`<optgroup label="${esc(kt)}"><option value="k:${esc(kt)}">Semua ${esc(kt)}</option>${Object.entries(m).sort((x,y)=>y[1].om-x[1].om).map(([k,o])=>`<option value="i:${esc(k)}">${esc(o.n)}</option>`).join('')}</optgroup>`).join('');
+  $('lg').value=LG;
+  const lgl=LG?$('lg').selectedOptions[0].textContent:'';
+  $('ho').textContent='Omzet harian'+(lgl?' · '+lgl:'');$('hu').textContent='Untung harian'+(lgl?' · '+lgl:'');
+  const crows=!LG?rows:rows.filter(r=>r.jenis=='Item'&&(LG[0]=='k'?katOf(r)==LG.slice(2):keyOf(r)==LG.slice(2)));
+  const dkAll=[...new Set(rows.map(r=>iso(r.at)))].sort();
+  crows.forEach(r=>{const k=iso(r.at),o=day[k]=day[k]||{Jasa:0,Barang:0,PPOB:0,Tip:0,un:0,n:new Set()};o[grp(r.item,r.jenis)]+=r.jual;o.un+=r.untung;o.n.add(r.id);});
   LDAY=day;
   const dk=Object.keys(day).sort(),lf=$('lf').value,lt=$('lt').value;
   let s0,e0;
-  if(lf||lt){s0=lf||dk[0]||todayK;e0=lt||dk[dk.length-1]||todayK;}
+  if(lf||lt){s0=lf||dkAll[0]||todayK;e0=lt||dkAll[dkAll.length-1]||todayK;}
   else if(LP=='1'){s0=e0=todayK;}
   else if(LP=='W'){s0=iso(a);const e=new Date(a);e.setDate(e.getDate()+6);e0=iso(e);}
   else if(LP=='M'){s0=iso(a);e0=iso(new Date(a.getFullYear(),a.getMonth()+1,0));}
-  else{s0=dk[0];e0=dk[dk.length-1];}
+  else{s0=dkAll[0];e0=dkAll[dkAll.length-1];}
   const list=[];
   if(s0&&e0)for(const d=D(s0),e=D(e0);d<=e&&list.length<400;d.setDate(d.getDate()+1))list.push(iso(d));
   const oD=k=>k>todayK?null:(day[k]?day[k].Jasa+day[k].Barang+day[k].PPOB+day[k].Tip:0),uD=k=>k>todayK?null:(day[k]?day[k].un:0);
-  const sig=LP+'|'+lf+'|'+lt+'|'+rows.length,anim=sig!==window.LASTSIG;window.LASTSIG=sig;
+  const sig=LP+'|'+lf+'|'+lt+'|'+rows.length+'|'+LG,anim=sig!==window.LASTSIG;window.LASTSIG=sig;
   $('lch').className=$('lch2').className='chart'+(anim?' an':'');
   const mk=(f,lc,dc,ttl)=>{
     const vals=list.map(f).filter(v=>v!=null);
@@ -707,7 +720,7 @@ function renderLap(){
   const L=Object.values(it).filter(o=>LK=='Semua'||o.kat==LK).sort((x,y)=>LS=='un'?y.un-x.un:LS=='om'?y.om-x.om:y.q-x.q);
   $('ltb').innerHTML=L.length?`<table><tr><th>Item</th><th>Terjual</th><th>Omzet</th><th>Untung</th></tr>${L.map(o=>`<tr><td>${esc(o.n)}<small>${esc(o.kat)}</small></td><td>${num(o.q)}</td><td>${num(o.om)}</td><td>${U(o.un)}</td></tr>`).join('')}</table>`:'<p class="empty">Tidak ada data.</p>';
 }
-document.addEventListener('change',e=>{if(['ls','lk','lf','lt'].includes(e.target.id))renderLap();});
+document.addEventListener('change',e=>{if(['ls','lk','lf','lt','lg'].includes(e.target.id))renderLap();});
 let LDAY={};
 const showDay=k=>{
   const v=LDAY[k]||{Jasa:0,Barang:0,PPOB:0,Tip:0,un:0,n:new Set()},t=v.Jasa+v.Barang+v.PPOB+v.Tip;
