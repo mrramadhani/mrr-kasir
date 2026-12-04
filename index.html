@@ -145,6 +145,15 @@ html,body{overscroll-behavior-y:contain}
 .stk{transform-box:fill-box;transform-origin:bottom;animation:rise .5s ease}
 @keyframes rise{from{transform:scaleY(0)}}
 .bar{cursor:pointer}
+.cs svg{touch-action:pan-y;display:block;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.cs svg text{user-select:none;-webkit-user-select:none}
+.ar{pointer-events:none}
+.an .ln-o,.an .ln-u{stroke-dasharray:1;stroke-dashoffset:1;animation:lndraw 1s ease-out forwards}
+.an .ar{opacity:0;animation:lnfade .8s .35s ease-out forwards}
+.an .dt-o,.an .dt-u{opacity:0;animation:lnfade .4s .8s ease-out forwards}
+@keyframes lndraw{to{stroke-dashoffset:0}}
+@keyframes lnfade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.an .ln-o,.an .ln-u{animation:none;stroke-dasharray:none;stroke-dashoffset:0}.an .ar,.an .dt-o,.an .dt-u{animation:none;opacity:1}}
 .bar:hover .stk,.bar.on .stk{filter:brightness(1.12)}
 .bar.on rect[fill=transparent]{fill:color-mix(in srgb,var(--pri) 8%,transparent)}
 .lti{min-height:20px;margin-top:6px}
@@ -629,6 +638,8 @@ function renderLap(){
   const list=[];
   if(s0&&e0)for(const d=D(s0),e=D(e0);d<=e&&list.length<400;d.setDate(d.getDate()+1))list.push(iso(d));
   const oD=k=>k>todayK?null:(day[k]?day[k].Jasa+day[k].Barang+day[k].PPOB+day[k].Tip:0),uD=k=>k>todayK?null:(day[k]?day[k].un:0);
+  const sig=LP+'|'+lf+'|'+lt+'|'+rows.length,anim=sig!==window.LASTSIG;window.LASTSIG=sig;
+  $('lch').className=$('lch2').className='chart'+(anim?' an':'');
   const mk=(f,lc,dc,ttl)=>{
     const vals=list.map(f).filter(v=>v!=null);
     const mx0=Math.max(...vals,1),mn0=Math.min(...vals,0);
@@ -639,9 +650,30 @@ function renderLap(){
     const HR=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
     let ax=`<svg class="cax" width="${AX}" height="${H}" aria-hidden="true">`,sv=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ttl}">`;
     for(let v=bot;v<=top+st/2;v+=st){const y=yy(v);ax+=`<text x="${AX-6}" y="${y+3}" text-anchor="end" class="ax">${v?(v<0?'-':'')+'Rp'+fk(v):'0'}</text>`;sv+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" class="gl"/>`;}
-    let d='',pen=false;
-    list.forEach((k,i)=>{const v=f(k);if(v==null){pen=false;return;}d+=(pen?'L':'M')+xx(i).toFixed(1)+' '+yy(v).toFixed(1);pen=true;});
-    sv+=`<path d="${d}" class="${lc}" pointer-events="none"/>`;
+    const segs=[];let cur=[];
+    list.forEach((k,i)=>{const v=f(k);if(v==null){if(cur.length)segs.push(cur);cur=[];return;}cur.push([xx(i),yy(v)]);});
+    if(cur.length)segs.push(cur);
+    const smooth=P=>{
+      const m=P.length;if(m<2)return '';
+      const r=v=>v.toFixed(1),dl=[],t=[];
+      for(let i=0;i<m-1;i++)dl.push((P[i+1][1]-P[i][1])/((P[i+1][0]-P[i][0])||1));
+      t[0]=dl[0];t[m-1]=dl[m-2];
+      for(let i=1;i<m-1;i++)t[i]=dl[i-1]*dl[i]<=0?0:(dl[i-1]+dl[i])/2;
+      for(let i=0;i<m-1;i++){
+        if(dl[i]==0){t[i]=t[i+1]=0;continue;}
+        const al=t[i]/dl[i],be=t[i+1]/dl[i],q=al*al+be*be;
+        if(q>9){const u=3/Math.sqrt(q);t[i]=u*al*dl[i];t[i+1]=u*be*dl[i];}
+      }
+      let o='M'+r(P[0][0])+' '+r(P[0][1]);
+      for(let i=0;i<m-1;i++){const h=(P[i+1][0]-P[i][0])/3;o+='C'+r(P[i][0]+h)+' '+r(P[i][1]+t[i]*h)+' '+r(P[i+1][0]-h)+' '+r(P[i+1][1]-t[i+1]*h)+' '+r(P[i+1][0])+' '+r(P[i+1][1]);}
+      return o;
+    };
+    const d=segs.map(smooth).join('');
+    const base=yy(Math.max(bot,0)).toFixed(1),gid='g-'+lc,gc=lc=='ln-o'?'var(--pri)':'#3E8574';
+    const area=segs.filter(P=>P.length>1).map(P=>smooth(P)+'L'+P[P.length-1][0].toFixed(1)+' '+base+'L'+P[0][0].toFixed(1)+' '+base+'Z').join('');
+    sv+=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${gc};stop-opacity:.28"/><stop offset="1" style="stop-color:${gc};stop-opacity:0"/></linearGradient></defs>`;
+    if(area)sv+=`<path d="${area}" class="ar" fill="url(#${gid})" pointer-events="none"/>`;
+    sv+=`<path d="${d}" pathLength="1" class="${lc}" pointer-events="none"/>`;
     const dot=(i,k)=>`<circle cx="${xx(i).toFixed(1)}" cy="${yy(f(k)).toFixed(1)}" r="3.5" class="${dc}" pointer-events="none"/>`;
     if(n<=31)list.forEach((k,i)=>{if(f(k)!=null)sv+=dot(i,k);});
     else{const li=list.map(f).reduce((r,v,i)=>v==null?r:i,0);sv+=dot(li,list[li]);}
@@ -677,14 +709,25 @@ function renderLap(){
 }
 document.addEventListener('change',e=>{if(['ls','lk','lf','lt'].includes(e.target.id))renderLap();});
 let LDAY={};
-const showBar=e=>{
-  const g=e.target.closest&&e.target.closest('.bar');if(!g)return;
-  const k=g.dataset.k,v=LDAY[k]||{Jasa:0,Barang:0,PPOB:0,Tip:0,un:0,n:new Set()},t=v.Jasa+v.Barang+v.PPOB+v.Tip;
+const showDay=k=>{
+  const v=LDAY[k]||{Jasa:0,Barang:0,PPOB:0,Tip:0,un:0,n:new Set()},t=v.Jasa+v.Barang+v.PPOB+v.Tip;
   document.querySelectorAll('.bar').forEach(x=>x.classList.toggle('on',x.dataset.k==k));
   const HN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
   const tx=`<b>${HN[new Date(k+'T00:00:00').getDay()]}, ${k.slice(8)}/${k.slice(5,7)}/${k.slice(0,4)}</b><br><i class="dot s-Jasa"></i>Omzet ${fmt(t)} · <i class="dot s-PPOB"></i>Untung ${fmt(v.un)} · ${v.n.size} nota`+(t?`<br>Omzet: `+['Jasa','Barang','PPOB','Tip'].filter(q=>v[q]).map(q=>`${q} ${fmt(v[q])}`).join(' · '):'');
   document.querySelectorAll('#lv .lti').forEach(x=>{x.innerHTML=tx;});
 };
+const showBar=e=>{const g=e.target.closest&&e.target.closest('.bar');if(g)showDay(g.dataset.k);};
+let scrub=false;
+const scrubTo=e=>{
+  const sv=e.target.closest&&e.target.closest('.cs svg');if(!sv)return;
+  const r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,x=(e.clientX-r.left)*(vb.width/r.width);
+  let best=null,bd=1e9;
+  sv.querySelectorAll('.bar').forEach(g=>{const q=g.firstElementChild,c=+q.getAttribute('x')+(+q.getAttribute('width'))/2,d=Math.abs(c-x);if(d<bd){bd=d;best=g;}});
+  if(best)showDay(best.dataset.k);
+};
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.cs svg')){scrub=true;scrubTo(e);}});
+document.addEventListener('pointermove',e=>{if(scrub)scrubTo(e);});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{scrub=false;}));
 document.addEventListener('mouseover',showBar);
 document.addEventListener('click',showBar);
 let curS='';
