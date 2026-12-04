@@ -251,7 +251,7 @@ main{max-width:1400px;margin:0 auto}
     </div>
   </aside>
 </main>
-<section id="hv" hidden><div class="hw"><h2>Riwayat</h2><select id="hd" style="width:auto;margin:0 8px 8px 0"><option value="1">24 jam</option><option value="7" selected>7 hari</option><option value="30">30 hari</option><option value="all">Semua</option></select><input id="hs" placeholder="Cari nama item..." style="width:min(280px,100%)"><div id="hl"></div></div></section>
+<section id="hv" hidden><div class="hw"><h2>Riwayat</h2><select id="hd" style="width:auto;margin:0 8px 8px 0"><option value="D" selected>Hari ini</option><option value="W">Minggu ini</option><option value="M">Bulan ini</option><option value="all">Semua</option></select><input id="hs" placeholder="Cari nama item..." style="width:min(280px,100%)"><div id="hl"></div></div></section>
 <datalist id="dl"></datalist>
 <section id="kv" hidden><div class="hw wide">
 <h2>Stok</h2>
@@ -482,8 +482,8 @@ const nm=l=>l.t=='svc'?`${SHORT[l.k]} ${l.q} lbr`:l.t=='item'?(l.q>1?`${l.n} x${
 function strukOf(n,mark){const k=cart,a=SD,b=SM;cart=n.cart;SD=n.at;SM=mark;const s=struk();cart=k;SD=a;SM=b;return s;}
 function renderHist(){
   const f=hq.trim().toLowerCase();
-  const L=[...hist].reverse().filter(n=>!f||n.cart.some(l=>nm(l).toLowerCase().includes(f)));
-  $('hl').innerHTML=pendHtml()+(L.length?L.map(n=>`<div class="hn${n.st=='Void'?' vd':''}" data-a="nota" data-id="${n.id}"><div class="r"><b>${n.sid||'#'+n.id} · ${hm(n.at)}</b><b>${fmt(n.total)}</b></div><div class="s">${esc(n.cart.map(nm).join(', '))}</div><div class="s">${n.m}${n.tip?' · tip '+num(n.tip):''}${n.st=='Void'?' · VOID: '+esc(n.why):''}${n.rep?' · diganti nota #'+n.rep:''}</div></div>`).join(''):'<p class="empty">Belum ada nota. Simpan transaksi dari layar Kasir.</p>');
+  const hs=hStart(),L=[...hist].sort((x,y)=>(y.at-x.at)||(x.id-y.id)).filter(n=>(!hs||n.at>=hs)&&(!f||n.cart.some(l=>nm(l).toLowerCase().includes(f))));
+  $('hl').innerHTML=pendHtml()+(L.length?L.map(n=>`<div class="hn${n.st=='Void'?' vd':''}" data-a="nota" data-id="${n.id}"><div class="r"><b>${n.sid||'#'+n.id} · ${hm(n.at)}</b><b>${fmt(n.total)}</b></div><div class="s">${esc(n.cart.map(nm).join(', '))}</div><div class="s">${n.m}${n.tip?' · tip '+num(n.tip):''}${n.st=='Void'?' · VOID: '+esc(n.why):''}${n.rep?' · diganti nota #'+n.rep:''}</div></div>`).join(''):'<p class="empty">Belum ada nota pada periode ini.</p>');
 }
 function setView(v){
   view=v;document.querySelector('main').hidden=v!='kasir';$('hv').hidden=v!='riwayat';$('lv').hidden=v!='laporan';$('kv').hidden=v!='stok';
@@ -525,7 +525,7 @@ function pinScreen(msg){
 async function loadAll(){
   setSt('Memuat data…');
   try{
-    try{const d=await api('boot',{days:HD});applyData(d.load);hist=rowsToNotas(d.hist);try{localStorage.setItem('mrr-cache',JSON.stringify(d.load));}catch(x){}}
+    try{const d=await api('boot',{days:hdDays()});applyData(d.load);hist=rowsToNotas(d.hist);try{localStorage.setItem('mrr-cache',JSON.stringify(d.load));}catch(x){}}
     catch(e){if(e.message!=='Aksi tidak dikenal')throw e;applyData(await api('load'));loadHist();}
     try{sessionStorage.setItem('mrr-pin',PIN);}catch(e){}
     closeM();OFF=false;setSt('● Terhubung');loadDraft();render();flushQ();qStatus();
@@ -567,7 +567,9 @@ async function save(){
     setTimeout(qStatus,800);
   }
 }
-let HD=7;
+let HP='D';
+function hdDays(){const n=new Date();return HP=='D'?1:HP=='W'?n.getDay()+1:HP=='M'?n.getDate()+1:'all';}
+function hStart(){const n=new Date();return HP=='D'?new Date(n.getFullYear(),n.getMonth(),n.getDate()):HP=='W'?new Date(n.getFullYear(),n.getMonth(),n.getDate()-n.getDay()):HP=='M'?new Date(n.getFullYear(),n.getMonth(),1):null;}
 function rowsToNotas(rows){
   const m={},order=[];
   rows.forEach(r=>{
@@ -588,7 +590,7 @@ function rowsToNotas(rows){
 }
 async function loadHist(){
   refreshData();
-  try{hist=rowsToNotas(await api('history',{days:HD}));}
+  try{hist=rowsToNotas(await api('history',{days:hdDays()}));}
   catch(e){if(!OFF)toast('Gagal memuat riwayat: '+e.message);}
   if(view=='riwayat')renderHist();else render();
 }
@@ -605,7 +607,7 @@ function restoreCart(n){
   });
   return out;
 }
-document.addEventListener('change',e=>{if(e.target.id==='hd'){HD=e.target.value=='all'?'all':+e.target.value;loadHist();}});
+document.addEventListener('change',e=>{if(e.target.id==='hd'){HP=e.target.value;renderHist();loadHist();}});
 let NAMA={},KAT={},LR=[],LP='W';
 async function loadLap(){
   try{LR=await api('history',{days:'all'});}catch(e){toast('Gagal memuat laporan: '+e.message);}
@@ -917,7 +919,7 @@ async function flushQ(){
 }
 async function recover(){
   try{
-    const d=await api('boot',{days:HD});
+    const d=await api('boot',{days:hdDays()});
     applyData(d.load);hist=rowsToNotas(d.hist);
     try{localStorage.setItem('mrr-cache',JSON.stringify(d.load));}catch(x){}
     OFF=false;setSt('\u25cf Terhubung');render();flushQ();
