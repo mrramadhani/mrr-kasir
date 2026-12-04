@@ -243,6 +243,7 @@ header .hb b{font-size:16px}
 .fst{position:absolute;top:6px;right:8px;font-style:normal;font-size:20px;line-height:1;color:var(--mute)}
 .tile.fon{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
 .tile.fon .fst{color:var(--acc)}
+.quick button.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
 </style>
 </head>
 <body>
@@ -437,9 +438,11 @@ function openBebas(e){
   setTimeout(()=>{const e=$('ib-nama');if(e)e.focus();},60);
 }
 function updBebas(){$('ib-untung').textContent=U((+$('ib-jual').value||0)-(+$('ib-modal').value||0));}
+const QN={'PPB-001':[10000,12000,20000,24000,25000,30000,50000,55000,100000,150000],'PPB-002':[5000,10000,15000,20000,25000,50000,100000],'PPB-004':[20000,50000,100000,200000],'PPB-007':[50000,100000,150000,200000,300000,500000]};
+const QP={'PPB-001':'Dana','PPB-002':'Pulsa','PPB-004':'Token Listrik','PPB-007':'Tarik Tunai'};
 function openPpob(i,e){
   PPI=i;
-  M(`<h3>${PPOB[i][0]}</h3><label>Detail</label><input id="pd" placeholder="mis. Dana 30.000">${PPOB[i][2]=='pulsa'?'<label>Nominal pulsa</label><input id="pn" type="number" inputmode="numeric" placeholder="mis. 20000">':''}<label>Harga normal (sudah termasuk admin platform)</label><input id="pa" type="number" inputmode="numeric"><label>Biaya admin (keuntunganmu)</label><input id="pm2" type="number" inputmode="numeric" value="${PPOB[i][1]}"><div class="r" style="margin-top:8px"><span>Harga jual (pembeli)${PPOB[i][2]=='terdekat'?' · dibulatkan Rp500':PPOB[i][2]=='naik'?' · dibulatkan naik Rp500':PPOB[i][2]=='pulsa'?' · otomatis, bisa diubah':''}</span>${PPOB[i][2]=='pulsa'?'<input id="pjv" type="number" inputmode="numeric" style="width:130px;text-align:right">':'<b id="pj">Rp0</b>'}</div><label>Modal (yang kamu bayar; ubah kalau ada promo)</label><input id="pmod" type="number" inputmode="numeric"><div class="r s"><span>Untung = admin + hemat promo</span><span id="pu">Rp0</span></div><label>Platform</label><select id="ppf"><option value="">Pilih platform…</option><option>Mitra Shopee</option><option>ShopeePay</option><option>Shopee</option></select><label>Catatan (mis. nomor token)</label><input id="pc"><div class="btns"><button data-a="close">Batal</button><button class="pri" data-a="ppadd" data-i="${i}"${e?` data-e="${e.id}"`:''}>${e?'Simpan':'Tambah'}</button></div>`);
+  M(`<h3>${PPOB[i][0]}</h3>${QN[PPOBID[i]]?`<label>Nominal cepat</label><div class="quick" id="pq">${QN[PPOBID[i]].map(v=>`<button data-a="pq" data-v="${v}">${v>=1000?v/1000+' rb':v}</button>`).join('')}</div>`:''}<label>Detail</label><input id="pd" placeholder="mis. Dana 30.000">${PPOB[i][2]=='pulsa'?'<label>Nominal pulsa</label><input id="pn" type="number" inputmode="numeric" placeholder="mis. 20000">':''}<label>Harga normal (sudah termasuk admin platform)</label><input id="pa" type="number" inputmode="numeric"><label>Biaya admin (keuntunganmu)</label><input id="pm2" type="number" inputmode="numeric" value="${PPOB[i][1]}"><div class="r" style="margin-top:8px"><span>Harga jual (pembeli)${PPOB[i][2]=='terdekat'?' · dibulatkan Rp500':PPOB[i][2]=='naik'?' · dibulatkan naik Rp500':PPOB[i][2]=='pulsa'?' · otomatis, bisa diubah':''}</span>${PPOB[i][2]=='pulsa'?'<input id="pjv" type="number" inputmode="numeric" style="width:130px;text-align:right">':'<b id="pj">Rp0</b>'}</div><label>Modal (yang kamu bayar; ubah kalau ada promo)</label><input id="pmod" type="number" inputmode="numeric"><div class="r s"><span>Untung = admin + hemat promo</span><span id="pu">Rp0</span></div><label>Platform</label><select id="ppf"><option value="">Pilih platform…</option><option>Mitra Shopee</option><option>ShopeePay</option><option>Shopee</option></select><label>Catatan (mis. nomor token)</label><input id="pc"><div class="btns"><button data-a="close">Batal</button><button class="pri" data-a="ppadd" data-i="${i}"${e?` data-e="${e.id}"`:''}>${e?'Simpan':'Tambah'}</button></div>`);
   if(e){
     $('pd').value=e.n||'';if($('pn')&&e.pn)$('pn').value=e.pn;
     $('pa').value=e.asli;$('pm2').value=e.admin;
@@ -1008,6 +1011,13 @@ document.addEventListener('click',e=>{
     }
     case'tab':tab=b.dataset.v;FE=false;$('q').value='';render();break;
     case'fave':FE=!FE;render();break;
+    case'pq':{
+      const v=+b.dataset.v,pd=$('pd'),pre=QP[PPOBID[PPI]]||'';
+      $('pa').value=v;if($('pn'))$('pn').value=v;
+      if(pre&&(!pd.value||pd.value===pd.dataset.auto)){const t=pre+' '+num(v);pd.value=t;pd.dataset.auto=t;}
+      document.querySelectorAll('#pq button').forEach(x=>x.classList.toggle('on',x==b));
+      updatePpob();break;
+    }
     case'favt':{const f=b.dataset.f,i=FAV.indexOf(f);if(i>=0)FAV.splice(i,1);else FAV.push(f);try{localStorage.setItem('mrr-fav',JSON.stringify(FAV));}catch(x){}render();break;}
     case'refreshset':if(OFF){toast('Sedang offline.');break;}toast('Memuat ulang data\u2026');refreshData().then(()=>{renderSet();toast('Data dimuat ulang.');});break;
     case'lock':try{sessionStorage.removeItem('mrr-pin');}catch(x){}PIN='';setSt('\u25cf Belum masuk');pinScreen();break;
