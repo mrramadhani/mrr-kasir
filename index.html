@@ -140,6 +140,7 @@ html,body{overscroll-behavior-y:contain}
 .ax.td{fill:var(--pri);font-weight:700}
 .av{stroke:var(--acc);stroke-width:1.5;stroke-dasharray:4 3}
 .av2{fill:var(--acc)}
+.ln-o{fill:none;stroke:var(--pri);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.ln-u{fill:none;stroke:#3E8574;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.dt-o{fill:var(--pri)}.dt-u{fill:#3E8574}
 .sv-Jasa{fill:var(--pri)}.sv-Barang{fill:var(--acc)}.sv-PPOB{fill:#3E8574}.sv-Tip{fill:#9a8fb0}
 .stk{transform-box:fill-box;transform-origin:bottom;animation:rise .5s ease}
 @keyframes rise{from{transform:scaleY(0)}}
@@ -266,11 +267,10 @@ main{max-width:1400px;margin:0 auto}
 <pre id="pp"></pre>
 <section id="lv" hidden><div class="hw wide">
 <h2>Laporan</h2>
-<div class="lp"><button data-a="lp" data-v="1">Hari ini</button><button class="on" data-a="lp" data-v="7">7 hari</button><button data-a="lp" data-v="M">Bulan ini</button><button data-a="lp" data-v="A">Semua</button><button data-a="lrefresh" title="Muat ulang">&#8635;</button></div>
+<div class="lp"><button data-a="lp" data-v="1">Hari ini</button><button class="on" data-a="lp" data-v="W">Minggu ini</button><button data-a="lp" data-v="M">Bulan ini</button><button data-a="lp" data-v="A">Semua</button><button data-a="lrefresh" title="Muat ulang">&#8635;</button></div>
 <div class="lp"><label class="s">Dari <input id="lf" type="date"></label><label class="s">Sampai <input id="lt" type="date"></label></div>
 <div id="lc" class="stat"></div>
-<p class="s">Untung tampil setelah ikon mata di header dibuka.</p>
-<div class="ic"><h4>Omzet harian</h4><div class="lg2"><i class="s-Jasa"></i>Jasa<i class="s-Barang"></i>Barang<i class="s-PPOB"></i>PPOB<i class="s-Tip"></i>Tip<span id="lav" style="float:right"></span></div><div id="lch" class="chart"></div><div id="lti" class="s lti">Ketuk atau arahkan ke batang untuk melihat rincian.</div></div>
+<div class="ic"><h4>Omzet dan untung harian</h4><div class="lg2"><i class="s-Jasa"></i>Omzet<i class="s-PPOB"></i>Untung</div><div id="lch" class="chart"></div><div id="lav" class="s"></div><div id="lti" class="s lti">Ketuk grafik untuk melihat rincian per hari.</div></div>
 <div class="ic"><h4>Barang terjual per item</h4><div class="lp"><select id="lk"></select><select id="ls"><option value="qty">Terbanyak terjual</option><option value="om">Omzet tertinggi</option><option value="un">Untung tertinggi</option></select></div><div id="ltb"></div></div>
 </div></section>
 <div id="sh" class="sh" hidden><div class="shb"><div class="shh"><b>Keranjang</b><button data-a="shx" aria-label="Tutup">✕</button></div><div id="shl" class="shl"></div><div id="shs"></div><div class="btns"><button data-a="clear">Kosongkan</button><button data-a="struk">Struk</button><button class="pri" data-a="pay">Bayar</button></div></div></div>
@@ -595,7 +595,7 @@ function restoreCart(n){
   return out;
 }
 document.addEventListener('change',e=>{if(e.target.id==='hd'){HD=e.target.value=='all'?'all':+e.target.value;loadHist();}});
-let NAMA={},KAT={},LR=[],LP='7';
+let NAMA={},KAT={},LR=[],LP='W';
 async function loadLap(){
   try{LR=await api('history',{days:'all'});}catch(e){toast('Gagal memuat laporan: '+e.message);}
   if(view=='laporan')renderLap();
@@ -605,7 +605,7 @@ function lapRange(){
   const f=$('lf').value,t=$('lt').value;
   if(f||t)return[f?new Date(f+'T00:00:00'):new Date(0),t?new Date(t+'T23:59:59'):END];
   if(LP=='1')return[d0,END];
-  if(LP=='7')return[new Date(d0.getTime()-6*864e5),END];
+  if(LP=='W'){const s0=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()-d0.getDay());return[s0,new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+6,23,59,59)];}
   if(LP=='M')return[new Date(now.getFullYear(),now.getMonth(),1),END];
   return[new Date(0),END];
 }
@@ -615,37 +615,51 @@ function renderLap(){
   const rows=LR.map(r=>({id:String(r[0]),at:new Date(r[1]),jenis:r[2],item:String(r[3]),nama:r[4],q:Number(r[6])||0,jual:Number(r[7])||0,untung:Number(r[9])||0,st:r[12]})).filter(r=>r.st!='Void'&&r.at>=a&&r.at<=b);
   const om=rows.reduce((x,r)=>x+r.jual,0),un=rows.reduce((x,r)=>x+r.untung,0),nn=new Set(rows.map(r=>r.id)).size;
   $('lc').innerHTML=`<div><span>Omzet</span><b>${fmt(om)}</b></div><div><span>Untung</span><b>${U(un)}</b></div><div><span>Nota</span><b>${nn}</b></div>`;
-  const day={};
-  rows.forEach(r=>{const k=r.at.toLocaleDateString('en-CA');(day[k]=day[k]||{Jasa:0,Barang:0,PPOB:0,Tip:0})[grp(r.item,r.jenis)]+=r.jual;});
-  const keys=Object.keys(day).sort();let h='',avgTxt='';LDAY=day;
-  if(keys.length){
-    const list=[];
-    for(const d=new Date(keys[0]+'T00:00:00'),e=new Date(keys[keys.length-1]+'T00:00:00');d<=e;d.setDate(d.getDate()+1))list.push(d.toLocaleDateString('en-CA'));
-    const tot=k=>day[k]?G.reduce((x,g)=>x+day[k][g],0):0,mx0=Math.max(...list.map(tot),1);
-    const p=Math.pow(10,Math.floor(Math.log10(mx0/4))),st=[1,2,2.5,5,10].map(m=>m*p).find(v=>v*4>=mx0),top=st*4;
-    const AX=46,W0=Math.max(240,($('lch').clientWidth||320)-AX-8),slot=Math.max(22,Math.floor(W0/list.length)),W=slot*list.length+6,H=190,B=22,T=10,ph=H-B-T,bw=Math.min(slot-6,40);
-    const yy=v=>T+ph-v/top*ph,fk=v=>v>=1e6?(v/1e6).toFixed(v%1e6?1:0).replace('.',',')+' jt':v>=1000?Math.round(v/1000)+' rb':String(v);
-    const avg=list.reduce((x,k)=>x+tot(k),0)/list.length,lab=Math.max(1,Math.ceil(36/slot)),today=new Date().toLocaleDateString('en-CA');
-    let ax=`<svg class="cax" width="${AX}" height="${H}" aria-hidden="true">`,sv=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Omzet harian">`;
-    for(let i=0;i<=4;i++){const y=yy(st*i);ax+=`<text x="${AX-6}" y="${y+3}" text-anchor="end" class="ax">${i?'Rp'+fk(st*i):'0'}</text>`;sv+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" class="gl"/>`;}
+  const day={},iso=d=>d.toLocaleDateString('en-CA'),D=k=>new Date(k+'T00:00:00'),todayK=iso(new Date());
+  rows.forEach(r=>{const k=iso(r.at),o=day[k]=day[k]||{Jasa:0,Barang:0,PPOB:0,Tip:0,un:0,n:new Set()};o[grp(r.item,r.jenis)]+=r.jual;o.un+=r.untung;o.n.add(r.id);});
+  LDAY=day;
+  const dk=Object.keys(day).sort(),lf=$('lf').value,lt=$('lt').value;
+  let s0,e0;
+  if(lf||lt){s0=lf||dk[0]||todayK;e0=lt||dk[dk.length-1]||todayK;}
+  else if(LP=='1'){s0=e0=todayK;}
+  else if(LP=='W'){s0=iso(a);const e=new Date(a);e.setDate(e.getDate()+6);e0=iso(e);}
+  else if(LP=='M'){s0=iso(a);e0=iso(new Date(a.getFullYear(),a.getMonth()+1,0));}
+  else{s0=dk[0];e0=dk[dk.length-1];}
+  const list=[];
+  if(s0&&e0)for(const d=D(s0),e=D(e0);d<=e&&list.length<400;d.setDate(d.getDate()+1))list.push(iso(d));
+  const oD=k=>k>todayK?null:(day[k]?day[k].Jasa+day[k].Barang+day[k].PPOB+day[k].Tip:0),uD=k=>k>todayK?null:(day[k]?day[k].un:0);
+  let h='',avgTxt='';
+  if(dk.length&&list.length){
+    const vals=list.flatMap(k=>[oD(k),uD(k)]).filter(v=>v!=null);
+    const mx0=Math.max(...vals,1),mn0=Math.min(...vals,0);
+    const pw=Math.pow(10,Math.floor(Math.log10(mx0/4))),st=[1,2,2.5,5,10].map(m=>m*pw).find(v=>v*4>=mx0),top=st*4,bot=mn0<0?-Math.ceil(-mn0/st)*st:0;
+    const AX=58,H=210,B=32,T=12,PX=14,W=Math.max(240,($('lch').clientWidth||320)-AX-8),ph=H-B-T,n=list.length;
+    const yy=v=>T+ph-(v-bot)/(top-bot)*ph,xx=i=>n>1?PX+i*(W-2*PX)/(n-1):W/2,stepW=n>1?(W-2*PX)/(n-1):W;
+    const fk=v=>{const a=Math.abs(v),r=a>=1e6?(a/1e6).toFixed(a%1e6?1:0).replace('.',',')+' jt':a>=1000?Math.round(a/1000)+' rb':String(a);return(v<0?'-':'')+r;};
+    const HR=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+    let ax=`<svg class="cax" width="${AX}" height="${H}" aria-hidden="true">`,sv=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Omzet dan untung harian">`;
+    for(let v=bot;v<=top+st/2;v+=st){const y=yy(v);ax+=`<text x="${AX-6}" y="${y+3}" text-anchor="end" class="ax">${v?(v<0?'-':'')+'Rp'+fk(Math.abs(v)):'0'}</text>`;sv+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" class="gl"/>`;}
+    const path=f=>{let d='',pen=false;list.forEach((k,i)=>{const v=f(k);if(v==null){pen=false;return;}d+=(pen?'L':'M')+xx(i).toFixed(1)+' '+yy(v).toFixed(1);pen=true;});return d;};
+    sv+=`<path d="${path(oD)}" class="ln-o" pointer-events="none"/><path d="${path(uD)}" class="ln-u" pointer-events="none"/>`;
+    if(n<=31)list.forEach((k,i)=>{if(oD(k)==null)return;sv+=`<circle cx="${xx(i).toFixed(1)}" cy="${yy(oD(k)).toFixed(1)}" r="3.5" class="dt-o" pointer-events="none"/><circle cx="${xx(i).toFixed(1)}" cy="${yy(uD(k)).toFixed(1)}" r="3.5" class="dt-u" pointer-events="none"/>`;});
+    else{const li=list.map(k=>oD(k)).reduce((r,v,i)=>v==null?r:i,0),k=list[li];sv+=`<circle cx="${xx(li).toFixed(1)}" cy="${yy(oD(k)).toFixed(1)}" r="3.5" class="dt-o" pointer-events="none"/><circle cx="${xx(li).toFixed(1)}" cy="${yy(uD(k)).toFixed(1)}" r="3.5" class="dt-u" pointer-events="none"/>`;}
+    const lab=n<=8?1:Math.max(1,Math.ceil(44/Math.max(stepW,1)));
     list.forEach((k,i)=>{
-      const x0=3+i*slot,x=x0+(slot-bw)/2,v=day[k]||{},t=tot(k),hh=t/top*ph;let y0=T+ph;
-      sv+=`<g class="bar" data-k="${k}"><rect x="${x0}" y="${T}" width="${slot}" height="${ph+B}" fill="transparent"/>`;
-      if(t){
-        sv+=`<clipPath id="c${i}"><rect x="${x}" y="${T+ph-hh}" width="${bw}" height="${hh}" rx="4"/></clipPath><g clip-path="url(#c${i})" class="stk">`;
-        G.forEach(g=>{if(v[g]){const sh=v[g]/top*ph;y0-=sh;sv+=`<rect x="${x}" y="${y0}" width="${bw}" height="${sh}" class="sv-${g}"/>`;}});
-        sv+='</g>';
+      sv+=`<g class="bar" data-k="${k}"><rect x="${(xx(i)-stepW/2).toFixed(1)}" y="${T}" width="${stepW.toFixed(1)}" height="${ph+B}" fill="transparent"/></g>`;
+      if(i%lab==0){
+        const x=xx(i).toFixed(1),cl='ax'+(k==todayK?' td':'');
+        if(n<=8)sv+=`<text x="${x}" y="${H-17}" text-anchor="middle" class="${cl}">${HR[D(k).getDay()]}</text><text x="${x}" y="${H-5}" text-anchor="middle" class="${cl}">${k.slice(8)}/${k.slice(5,7)}</text>`;
+        else sv+=`<text x="${x}" y="${H-6}" text-anchor="middle" class="${cl}">${k.slice(8)}/${k.slice(5,7)}</text>`;
       }
-      if(i%lab==0)sv+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" class="ax${k==today?' td':''}">${k.slice(8)}/${k.slice(5,7)}</text>`;
-      sv+='</g>';
     });
-    sv+=`<line x1="0" x2="${W}" y1="${yy(avg)}" y2="${yy(avg)}" class="av"/></svg>`;
-    h=`<div class="cw">${ax}</svg><div class="cs">${sv}</div></div>`;
-    avgTxt='garis putus-putus: rata-rata Rp'+fk(Math.round(avg))+' per hari';
+    sv+='</svg>';ax+='</svg>';
+    h=`<div class="cw">${ax}<div class="cs">${sv}</div></div>`;
+    const past=list.filter(k=>k<=todayK),ao=past.reduce((x,k)=>x+oD(k),0)/Math.max(1,past.length),au=past.reduce((x,k)=>x+uD(k),0)/Math.max(1,past.length);
+    avgTxt=`Rata-rata per hari: omzet ${fmt(ao)} · untung ${fmt(au)}`;
   }
   $('lch').innerHTML=h||'<p class="empty">Belum ada transaksi pada periode ini.</p>';
   $('lav').textContent=avgTxt;
-  const cs=$('lch').querySelector('.cs');if(cs)cs.scrollLeft=cs.scrollWidth;
+  $('lti').innerHTML='Ketuk grafik untuk melihat rincian per hari.';
   const it={};
   rows.filter(r=>r.jenis=='Item').forEach(r=>{const k=r.item=='BEBAS'?'BEBAS|'+r.nama:(r.item||r.nama),o=it[k]=it[k]||{n:NAMA[r.item]||r.nama,kat:KAT[r.item]||(r.item=='BEBAS'?'Item Bebas':'Lainnya'),q:0,om:0,un:0};o.q+=r.q;o.om+=r.jual;o.un+=r.untung;});
   const LK=$('lk').value||'Semua',LS=$('ls').value||'qty';
@@ -658,9 +672,10 @@ document.addEventListener('change',e=>{if(['ls','lk','lf','lt'].includes(e.targe
 let LDAY={};
 const showBar=e=>{
   const g=e.target.closest&&e.target.closest('.bar');if(!g)return;
-  const k=g.dataset.k,v=LDAY[k]||{},t=Object.values(v).reduce((x,y)=>x+y,0);
+  const k=g.dataset.k,v=LDAY[k]||{Jasa:0,Barang:0,PPOB:0,Tip:0,un:0,n:new Set()},t=v.Jasa+v.Barang+v.PPOB+v.Tip;
   document.querySelectorAll('.bar').forEach(x=>x.classList.toggle('on',x==g));
-  $('lti').innerHTML=`<b>${k.slice(8)}/${k.slice(5,7)}/${k.slice(0,4)}</b> · Total ${fmt(t)}`+['Jasa','Barang','PPOB','Tip'].filter(q=>v[q]).map(q=>` · <i class="dot s-${q}"></i>${q} ${fmt(v[q])}`).join('');
+  const HN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  $('lti').innerHTML=`<b>${HN[new Date(k+'T00:00:00').getDay()]}, ${k.slice(8)}/${k.slice(5,7)}/${k.slice(0,4)}</b><br><i class="dot s-Jasa"></i>Omzet ${fmt(t)} · <i class="dot s-PPOB"></i>Untung ${fmt(v.un)} · ${v.n.size} nota`+(t?`<br>Omzet: `+['Jasa','Barang','PPOB','Tip'].filter(q=>v[q]).map(q=>`${q} ${fmt(v[q])}`).join(' · '):'');
 };
 document.addEventListener('mouseover',showBar);
 document.addEventListener('click',showBar);
