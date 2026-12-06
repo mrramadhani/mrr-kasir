@@ -245,6 +245,7 @@ header .hb b{font-size:calc(16px*var(--fs,1))}
 .tile.fon .fst{color:var(--acc)}
 .fpv{margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:var(--chip);color:var(--ink)}
 .bdbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;margin-bottom:8px;border-radius:12px;background:color-mix(in srgb,var(--acc) 16%,var(--card));border:1px solid var(--acc)}
+.bdbar.tr{background:color-mix(in srgb,#3b82f6 14%,var(--card));border-color:#3b82f6}
 .bdbar .bdb{margin-left:auto;display:flex;gap:6px}
 .bdbar button{padding:6px 12px}
 .quick button.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
@@ -255,6 +256,7 @@ header .hb b{font-size:calc(16px*var(--fs,1))}
 <main>
   <section>
     <div id="bdbar" class="bdbar" hidden></div>
+    <div id="trbar" class="bdbar tr" hidden></div>
     <div id="stat" class="stat" title="Ringkasan hari ini"></div>
     <div id="lowb"></div>
     <div id="tabs"></div>
@@ -310,7 +312,8 @@ header .hb b{font-size:calc(16px*var(--fs,1))}
 <div class="ic"><h4>Tampilan</h4><div class="srow"><span>Mode tampilan</span><button id="md" data-a="mode"></button></div><div class="srow" style="display:block"><span>Ukuran huruf</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="fs" data-v="0.9">Kecil</button><button data-a="fs" data-v="1">Normal</button><button data-a="fs" data-v="1.15">Besar</button><button data-a="fs" data-v="1.3">Sangat besar</button></div></div><div class="srow" style="display:block"><span>Jenis huruf</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="ff" data-v="sys">Bawaan</button><button data-a="ff" data-v="klasik" style="font-family:Georgia,serif">Klasik</button><button data-a="ff" data-v="mono" style="font-family:ui-monospace,Menlo,monospace">Mono</button><button data-a="ff" data-v="ringkas" style="font-family:sans-serif-condensed,Arial Narrow,sans-serif">Ringkas</button></div><div class="fpv">Contoh: Dana 24.000 &middot; Rp25.000 &middot; Untung Rp1.000</div></div><div class="srow"><span>Warna</span><span class="hb"><button class="sw" data-a="pal" data-v="plum" style="background:#3A2F63" title="Plum"></button><button class="sw" data-a="pal" data-v="teal" style="background:#3E8574" title="Teal"></button><button class="sw" data-a="pal" data-v="terra" style="background:#D97D4A" title="Terakota"></button><button class="sw" data-a="pal" data-v="ocean" style="background:#1F5FA8" title="Biru"></button><button class="sw" data-a="pal" data-v="rose" style="background:#A5345C" title="Mawar"></button><button class="sw" data-a="pal" data-v="slate" style="background:#3B4A5A" title="Grafit"></button></span></div></div>
 <div class="ic"><h4>Koneksi</h4><div class="srow"><span>Status</span><span id="st" class="st">&#9679; Mode uji</span></div><div class="btns"><button data-a="refreshset">Muat ulang data</button></div></div>
 <div class="ic"><h4>Keamanan</h4><div class="btns"><button id="fp" data-a="fp">&#128274; Sidik jari</button><button data-a="lock">Kunci aplikasi</button></div></div>
-<div class="ic"><h4>Tentang</h4><div class="s">MRR Kasir &middot; versi <span id="set-ver"></span></div></div>
+<div class="ic"><h4>Alat bantu</h4><div class="srow"><span>Mode latihan</span><button id="trbtn" data-a="train"></button></div><p class="s">Dipakai untuk mencoba atau mengajari tanpa menulis ke spreadsheet. Mati sendiri saat aplikasi dimuat ulang.</p><div class="srow"><span>Getar saat mengetuk</span><button id="hpbtn" data-a="hp"></button></div><div class="btns"><button data-a="healthck">Cek kesehatan data</button></div></div>
+<div class="ic"><h4>Tentang</h4><div class="s">MRR Kasir &middot; versi <span id="set-ver"></span></div><div class="srow"><span>Catatan error</span><span class="s" id="set-errn"></span></div><div class="s" id="set-errs"></div><div class="btns"><button data-a="copyinfo">Salin info</button><button data-a="clrerr">Hapus catatan</button></div></div>
 </div></section>
 <div id="sh" class="sh" hidden><div class="shb"><div class="shh"><b>Keranjang</b><button data-a="shx" aria-label="Tutup">✕</button></div><div id="shl" class="shl"></div><div id="shs"></div><div class="btns"><button data-a="clear">Kosongkan</button><button data-a="struk">Struk</button><button class="pri" data-a="pay">Bayar</button></div></div></div>
 <div id="modal"></div>
@@ -333,7 +336,15 @@ let PPOB=[],PPOBID=[],TIER=[],P={};
 // id, nama, kategori, harga jual, modal
 let ITEMS=[];
 const TABS=['Favorit','Jasa','PPOB','ATK'];
-const BUILD='2026.12.04-a';
+const BUILD='2026.12.05-b';
+let TRAIN=false;
+const ERRK='mrr-err';
+function logErr(m){try{const a=JSON.parse(localStorage.getItem(ERRK)||'[]');a.push({t:Date.now(),m:String(m).slice(0,300)});while(a.length>20)a.shift();localStorage.setItem(ERRK,JSON.stringify(a));}catch(x){}}
+const getErr=()=>{try{return JSON.parse(localStorage.getItem(ERRK)||'[]');}catch(x){return [];}};
+window.addEventListener('error',e=>logErr((e.message||'error')+(e.lineno?' @'+e.lineno:'')));
+window.addEventListener('unhandledrejection',e=>logErr('promise: '+((e.reason&&e.reason.message)||e.reason)));
+const HV=new Set(['svc','svcnew','item','ppobf','bebas','pay','ppadd','bebadd','pq','pw','favt','dec','inc','del','pm','qk','save']);
+const vib=()=>{if(TH.hp!==false&&navigator.vibrate){try{navigator.vibrate(12);}catch(x){}}};
 let FAV=[],FE=false;try{FAV=JSON.parse(localStorage.getItem('mrr-fav')||'[]');if(!Array.isArray(FAV))FAV=[];}catch(e){FAV=[];}
 
 let cart=[],active={},uid=0,tab='Favorit',pay={},hist=[],armed=false,tt,nid=0,view='kasir',SD=null,SM=false,fix=null,hq='',SU=true,prevQ={},BD=null,SRV=1;
@@ -479,6 +490,7 @@ function updatePpob(e){
 const bdAt=()=>BD?new Date(BD.d+'T'+BD.t+':00'):null;
 const bdLabel=()=>{if(!BD)return '';const d=bdAt(),HN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];return HN[d.getDay()]+', '+p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+' '+BD.t;};
 function renderBD(){
+  const tr=$('trbar');if(tr){tr.hidden=!TRAIN;if(TRAIN)tr.innerHTML='<b>MODE LATIHAN</b><span>Transaksi tidak disimpan ke spreadsheet.</span><span class="bdb"><button class="pri" data-a="train">Keluar</button></span>';}
   const e=$('bdbar');if(!e)return;
   e.hidden=!BD;
   if(BD)e.innerHTML=`<b>Mode catat transaksi lama</b><span>${bdLabel()}</span><span class="bdb"><button data-a="bdopen">Ubah</button><button class="pri" data-a="bdend">Selesai</button></span>`;
@@ -517,7 +529,7 @@ const SEC={Favorit:['Favorit','Pintasan untuk yang paling sering dijual.'],Jasa:
 const infoJ=()=>`<div class="ic"><h4>Daftar harga jasa</h4><div class="rw"><div><span>Fotokopi 1 lembar</span><b>500</b></div><div><span>2–3 lembar</span><b>1.000</b></div><div><span>4 lembar</span><b>1.500</b></div><div><span>5–6 lembar</span><b>2.000</b></div><div><span>7+ lembar</span><b>300/lembar</b></div><div><span>Print hitam putih</span><b>500</b></div><div><span>Print warna penuh</span><b>2.000</b></div><div><span>Print warna setengah</span><b>1.500</b></div><div><span>Print warna sedikit</span><b>1.000</b></div></div><div class="s">Stok kertas: A4 ${STK['KRT-001']??'-'} lembar · F4 ${STK['KRT-002']??'-'} lembar</div><div class="s">Bolak-balik dihitung per sisi dengan tabel yang sama. Bawa kertas sendiri: potongan ${fmt(KJ)} per lembar. Total jasa dibulatkan ke atas Rp500.</div></div>`;
 const infoP=()=>`<div class="ic"><h4>Biaya admin per jenis</h4><div class="rw">${PPOB.map(p=>`<div><span>${p[0]}</span><b>+${num(p[1])}</b></div>`).join('')}</div><div class="s">Harga jual = harga normal + admin. Modal terisi otomatis sama dengan harga normal; ubah kalau ada promo.</div></div>`;
 const ini=s=>s.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-const TH={mode:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',pal:'plum',fs:1,ff:'sys'};
+const TH={mode:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',pal:'plum',fs:1,ff:'sys',hp:true};
 const FFS={sys:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',klasik:'Georgia,"Noto Serif","Times New Roman",serif',mono:'ui-monospace,Menlo,Consolas,"Roboto Mono",monospace',ringkas:'"Roboto Condensed","Arial Narrow",sans-serif-condensed,system-ui,sans-serif'};
 try{Object.assign(TH,JSON.parse(localStorage.getItem('mrr-th')||'{}'));}catch(e){}
 function applyTheme(){
@@ -539,6 +551,29 @@ function renderHist(){
   const hs=hStart(),L=[...hist].sort((x,y)=>x.id-y.id).filter(n=>(!hs||n.at>=hs)&&(!f||n.cart.some(l=>nm(l).toLowerCase().includes(f))));
   $('hl').innerHTML=pendHtml()+(L.length?L.map(n=>`<div class="hn${n.st=='Void'?' vd':''}" data-a="nota" data-id="${n.id}"><div class="r"><b>${n.sid||'#'+n.id} · ${hm(n.at)}</b><b>${fmt(n.total)}</b></div><div class="s">${esc(n.cart.map(nm).join(', '))}</div><div class="s">${n.m}${n.tip?' · tip '+num(n.tip):''}${n.st=='Void'?' · VOID: '+esc(n.why):''}${n.rep?' · diganti nota #'+n.rep:''}</div></div>`).join(''):'<p class="empty">Belum ada nota pada periode ini.</p>');
 }
+async function healthCheck(){
+  if(OFF||navigator.onLine===false){toast('Sedang offline.');return;}
+  toast('Memeriksa data\u2026');
+  let rows;
+  try{rows=await api('history',{days:'all'});}catch(e){toast('Gagal memeriksa: '+e.message);return;}
+  const out=[],add=(t,l)=>{if(l.length)out.push({t,n:l.length,ex:[...new Set(l)].slice(0,5)});};
+  const real=r=>!/^ARSIP/.test(String(r[0])),dk=d=>new Date(d).toLocaleDateString('en-CA').replace(/-/g,'');
+  const act=rows.filter(r=>String(r[12])=='Aktif'&&real(r));
+  add('Tanggal tidak cocok dengan ID nota',rows.filter(r=>real(r)&&/^\d{8}-/.test(String(r[0]))&&dk(r[1])!==String(r[0]).slice(0,8)).map(r=>r[0]));
+  add('Nama item mencurigakan (mis. 15.0000)',rows.filter(r=>/\d\.\d{4,}/.test(String(r[4]))).map(r=>r[0]));
+  add('Item dengan untung Rp0 atau minus',act.filter(r=>r[2]=='Item'&&Number(r[9])<=0).map(r=>r[0]));
+  const cnt={};act.filter(r=>r[2]=='Item').forEach(r=>{const k=[r[0],r[3],r[4],r[6],r[7],r[8]].join('|');(cnt[k]=cnt[k]||[]).push(r[0]);});
+  add('Baris identik dalam satu nota',Object.values(cnt).filter(a=>a.length>1).map(a=>a[0]));
+  const by={};act.forEach(r=>{(by[r[0]]=by[r[0]]||{t:new Date(r[1]).getTime(),sig:[]}).sig.push(r[3]+r[4]+r[7]);});
+  const ord=Object.entries(by).sort((a,b)=>a[1].t-b[1].t),dbl=[];
+  for(let i=1;i<ord.length;i++){if(ord[i][1].sig.join('|')==ord[i-1][1].sig.join('|')&&ord[i][1].t-ord[i-1][1].t<=45000)dbl.push(ord[i][0]);}
+  add('Nota kembar dalam 45 detik (bisa jadi wajar)',dbl);
+  add('PPOB tanpa platform',act.filter(r=>r[2]=='Item'&&/^PPB/.test(String(r[3]))&&!String(r[11]).trim()).map(r=>r[0]));
+  const ts={};rows.filter(real).forEach(r=>{(ts[r[0]]=ts[r[0]]||[]).push(new Date(r[1]).getTime());});
+  add('ID nota ganda dengan waktu berbeda',Object.entries(ts).filter(([k,a])=>Math.max(...a)-Math.min(...a)>60000).map(x=>x[0]));
+  add('Stok minus',Object.entries(STK).filter(([k,v])=>v<0).map(x=>x[0]));
+  M(`<h3>Cek kesehatan data</h3><p class="s">${rows.length} baris diperiksa. Pemeriksaan hanya membaca, tidak mengubah apa pun.</p>${out.length?out.map(o=>`<div class="hn" style="cursor:default"><div class="r"><b>${esc(o.t)}</b><b>${o.n}</b></div><div class="s">${esc(o.ex.join(', '))}${o.n>5?' \u2026':''}</div></div>`).join(''):'<div class="hn" style="cursor:default"><b>Tidak ada temuan. Data terlihat sehat.</b></div>'}<div class="btns"><button class="pri" data-a="close">Tutup</button></div>`);
+}
 function renderSet(){
   const g=k=>P[k]==null?'':String(P[k]).trim();
   let wa=g('Nomor WA');if(/^\d{9,}$/.test(wa)&&wa[0]!='0')wa='0'+wa;
@@ -546,22 +581,26 @@ function renderSet(){
   $('set-alamat').textContent=g('Alamat');$('set-wa').textContent=wa?'WA '+wa:'';
   $('set-lebar').textContent=g('Lebar Struk')||'32';$('set-struk').textContent=g('Teks Penutup Struk');
   $('set-ver').textContent=BUILD;
+  $('trbtn').textContent=TRAIN?'Matikan':'Aktifkan';$('hpbtn').textContent=TH.hp===false?'Mati':'Aktif';
+  const er=getErr();$('set-errn').textContent=er.length?er.length+' tercatat':'Tidak ada';
+  $('set-errs').innerHTML=er.slice(-3).reverse().map(x=>{const d=new Date(x.t);return esc(hm(d)+' \u00b7 '+x.m);}).join('<br>');
 }
 function setView(v){
-  view=v;document.querySelector('main').hidden=v!='kasir';$('hv').hidden=v!='riwayat';$('lv').hidden=v!='laporan';$('kv').hidden=v!='stok';$('stv').hidden=v!='setting';$('cbar').style.display=v=='kasir'?'':'none';$('htl').textContent=({kasir:'Kasir',riwayat:'Riwayat',laporan:'Laporan',stok:'Stok',setting:'Setting'})[v]||'';
+  view=v;document.querySelector('main').hidden=v!='kasir';$('hv').hidden=v!='riwayat';$('lv').hidden=v!='laporan';$('kv').hidden=v!='stok';$('stv').hidden=v!='setting';$('cbar').style.display=v=='kasir'?'':'none';$('htl').textContent=(({kasir:'Kasir',riwayat:'Riwayat',laporan:'Laporan',stok:'Stok',setting:'Setting'})[v]||'')+(TRAIN?' \u00b7 Latihan':'');
   document.querySelectorAll('header nav button,#bn button').forEach(x=>x.classList.toggle('on',x.dataset.v==v));
   if(v=='riwayat'){renderHist();loadHist();}else if(v=='laporan'){renderLap();loadLap();}else if(v=='stok'){renderStok();}else if(v=='setting'){renderSet();}else render();
 }
 
 let PIN='';
 async function api(action,extra){
+  if(TRAIN&&['save','void','stock'].includes(action)){const er=new Error('Mode latihan aktif, tidak ada yang disimpan.');er.srv=true;throw er;}
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
   try{
     const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action,pin:PIN},extra||{})),signal:ac.signal});
     const d=await r.json();
     if(!d.ok){const er=new Error(d.error);er.srv=true;throw er;}
     return d.data;
-  }finally{clearTimeout(tm);}
+  }catch(e){logErr('api '+action+': '+(e.message||e));throw e;}finally{clearTimeout(tm);}
 }
 function applyData(d){
   const n=v=>Number(v)||0;
@@ -609,6 +648,7 @@ function boot(){
 const JSA={fk:'JSA-001',fs:'JSA-002',bt:'JSA-003',bs:'JSA-004',pb:'JSA-005',pw:'JSA-006',ph:'JSA-007',ps:'JSA-008'};
 const KID={A4:'KRT-001',F4:'KRT-002',TANPA:'TANPA'};
 async function save(){
+  if(TRAIN){const t0=totals();KRSEL='';fix=null;cart=[];active={};closeM();render();toast('Mode latihan: nota tidak disimpan. Total '+fmt(t0.total));return;}
   const t=totals(),tip=pay.m=='QRIS'?0:pay.tip,rows=[];
   cart.forEach(l=>{
     const c=calc(l);
@@ -837,7 +877,7 @@ async function shareStruk(t){
 }
 let STK={},SLOG=[],kt='d';
 const stkCls=x=>x[5]<=0?' s0':(x[6]>0&&x[5]<=x[6])?' s1':'';
-const stkTxt=x=>x[5]<=0?'habis':'stok '+num(x[5]);
+const stkTxt=x=>x[5]<=0?'habis':'stok '+num(x[5])+((x[6]>0&&x[5]<=x[6])?' · menipis':'');
 const bid=v=>String(v||'').trim().split(' ')[0].toUpperCase();
 async function refreshData(){
   try{applyData(await api('load'));}catch(e){}
@@ -998,6 +1038,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');
   if(!b||b.tagName=='INPUT'||b.tagName=='SELECT')return;
   const a=b.dataset.a,id=+b.dataset.id,l=cart.find(x=>x.id==id);
+  if(HV.has(a))vib();
   switch(a){
     case'lp':LP=b.dataset.v;$('lf').value='';$('lt').value='';document.querySelectorAll('.lp [data-a="lp"]').forEach(x=>x.classList.toggle('on',x==b));renderLap();break;
     case'lrefresh':loadLap();break;
@@ -1037,6 +1078,15 @@ document.addEventListener('click',e=>{
       break;
     }
     case'tab':tab=b.dataset.v;FE=false;$('q').value='';render();break;
+    case'train':TRAIN=!TRAIN;renderBD();setView(view);toast(TRAIN?'Mode latihan aktif. Tidak ada yang ditulis ke spreadsheet.':'Mode latihan dimatikan.');break;
+    case'hp':TH.hp=TH.hp===false;applyTheme();renderSet();vib();break;
+    case'healthck':healthCheck();break;
+    case'clrerr':try{localStorage.removeItem(ERRK);}catch(x){}renderSet();toast('Catatan error dihapus.');break;
+    case'copyinfo':{
+      const er=getErr().slice(-10).map(x=>hm(new Date(x.t))+' '+x.m);
+      const info=['MRR Kasir versi '+BUILD,'API v'+SRV,'Waktu '+new Date().toLocaleString('id-ID'),'Layar '+innerWidth+'x'+innerHeight+' @'+devicePixelRatio,'UA '+navigator.userAgent,'Tema '+TH.mode+'/'+TH.pal+', huruf '+TH.fs+'/'+TH.ff,'Online '+navigator.onLine+', offline-mode '+OFF+', antrean '+qGet().length,'Mode '+(TRAIN?'latihan ':'')+(BD?'catat-lama':'normal'),'Error terakhir:',...(er.length?er:['(tidak ada)'])].join('\n');
+      copyTxt(info).then(ok=>toast(ok?'Info disalin. Tempel di chat.':'Gagal menyalin.'));break;
+    }
     case'fs':TH.fs=+b.dataset.v;applyTheme();break;
     case'ff':TH.ff=b.dataset.v;applyTheme();break;
     case'fave':FE=!FE;render();break;
