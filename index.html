@@ -245,6 +245,17 @@ header .hb b{font-size:calc(16px*var(--fs,1))}
 .tile.fon .fst{color:var(--acc)}
 .fpv{margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:var(--chip);color:var(--ink)}
 .bdbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;margin-bottom:8px;border-radius:12px;background:color-mix(in srgb,var(--acc) 16%,var(--card));border:1px solid var(--acc)}
+.lsticky{position:sticky;top:calc(var(--hh,40px) + env(safe-area-inset-top,0px));z-index:4;margin:0 0 6px;padding:6px 0;background:color-mix(in srgb,var(--bg) 96%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);gap:5px}
+.lsticky button{padding:6px 10px}
+svg text.ax{font-size:calc(11px*min(var(--fs,1),1.08))}
+#ltb td:not(:first-child),#ltb th:not(:first-child){padding-left:6px}
+.lrg{margin:0 0 8px}
+.lrg summary{display:inline-block;list-style:none;cursor:pointer;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink)}
+.lrg summary::-webkit-details-marker{display:none}
+.lrg[open] summary{border-color:var(--pri)}
+.tw{overflow-x:auto}
+#ltb td,#ltb th{vertical-align:top}
+#ltb td:not(:first-child),#ltb th:not(:first-child){white-space:nowrap;text-align:right;padding-left:10px}
 .bdbar.tr{background:color-mix(in srgb,#3b82f6 14%,var(--card));border-color:#3b82f6}
 .bdbar .bdb{margin-left:auto;display:flex;gap:6px}
 .bdbar button{padding:6px 12px}
@@ -299,8 +310,8 @@ header .hb b{font-size:calc(16px*var(--fs,1))}
 <pre id="pp"></pre>
 <section id="lv" hidden><div class="hw wide">
 
-<div class="lp"><button data-a="lp" data-v="1">Hari ini</button><button class="on" data-a="lp" data-v="W">Minggu ini</button><button data-a="lp" data-v="M">Bulan ini</button><button data-a="lp" data-v="A">Semua</button><button data-a="lrefresh" title="Muat ulang">&#8635;</button></div>
-<div class="lp"><label class="s">Dari <input id="lf" type="date"></label><label class="s">Sampai <input id="lt" type="date"></label></div>
+<div class="lp lsticky"><button data-a="lp" data-v="1">Hari ini</button><button class="on" data-a="lp" data-v="W">Minggu ini</button><button data-a="lp" data-v="M">Bulan ini</button><button data-a="lp" data-v="A">Semua</button><button data-a="lrefresh" title="Muat ulang">&#8635;</button></div>
+<details id="lrg" class="lrg"><summary>Rentang tanggal</summary><div class="lp"><label class="s">Dari <input id="lf" type="date"></label><label class="s">Sampai <input id="lt" type="date"></label></div></details>
 <div id="lc" class="stat"></div>
 <div class="lp"><label class="s">Grafik untuk <select id="lg"></select></label></div>
 <div class="ic"><h4 id="ho">Omzet harian</h4><div id="lch" class="chart"></div><div id="lav" class="s"></div><div class="s lti">Ketuk grafik untuk melihat rincian per hari.</div></div>
@@ -535,7 +546,7 @@ try{Object.assign(TH,JSON.parse(localStorage.getItem('mrr-th')||'{}'));}catch(e)
 function applyTheme(){
   const r=document.documentElement;r.dataset.theme=TH.mode;r.dataset.pal=TH.pal;
   if(![0.9,1,1.15,1.3].includes(+TH.fs))TH.fs=1;if(!FFS[TH.ff])TH.ff='sys';
-  r.style.setProperty('--fs',TH.fs);r.style.setProperty('--ff',FFS[TH.ff]);
+  r.style.setProperty('--fs',TH.fs);r.style.setProperty('--ff',FFS[TH.ff]);setTimeout(setHH,0);
   document.querySelectorAll('[data-a=fs]').forEach(x=>x.classList.toggle('on',+x.dataset.v==TH.fs));
   document.querySelectorAll('[data-a=ff]').forEach(x=>x.classList.toggle('on',x.dataset.v==TH.ff));
   $('md').textContent=TH.mode=='dark'?'☀ Mode terang':'☾ Mode gelap';
@@ -585,8 +596,10 @@ function renderSet(){
   const er=getErr();$('set-errn').textContent=er.length?er.length+' tercatat':'Tidak ada';
   $('set-errs').innerHTML=er.slice(-3).reverse().map(x=>{const d=new Date(x.t);return esc(hm(d)+' \u00b7 '+x.m);}).join('<br>');
 }
+function setHH(){const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');}
+window.addEventListener('resize',setHH);
 function setView(v){
-  view=v;document.querySelector('main').hidden=v!='kasir';$('hv').hidden=v!='riwayat';$('lv').hidden=v!='laporan';$('kv').hidden=v!='stok';$('stv').hidden=v!='setting';$('cbar').style.display=v=='kasir'?'':'none';$('htl').textContent=(({kasir:'Kasir',riwayat:'Riwayat',laporan:'Laporan',stok:'Stok',setting:'Setting'})[v]||'')+(TRAIN?' \u00b7 Latihan':'');
+  view=v;document.querySelector('main').hidden=v!='kasir';$('hv').hidden=v!='riwayat';$('lv').hidden=v!='laporan';$('kv').hidden=v!='stok';$('stv').hidden=v!='setting';setHH();$('cbar').style.display=v=='kasir'?'':'none';$('htl').textContent=(({kasir:'Kasir',riwayat:'Riwayat',laporan:'Laporan',stok:'Stok',setting:'Setting'})[v]||'')+(TRAIN?' \u00b7 Latihan':'');
   document.querySelectorAll('header nav button,#bn button').forEach(x=>x.classList.toggle('on',x.dataset.v==v));
   if(v=='riwayat'){renderHist();loadHist();}else if(v=='laporan'){renderLap();loadLap();}else if(v=='stok'){renderStok();}else if(v=='setting'){renderSet();}else render();
 }
@@ -626,11 +639,16 @@ function pinScreen(msg){
 }
 async function loadAll(){
   setSt('Memuat data…');
+  let fastShown=false;
+  if(TRUST||BIOLOGIN){
+    const c=cacheGet();
+    if(c){try{applyData(c);try{const h=JSON.parse(localStorage.getItem('mrr-histc')||'null');if(h)hist=rowsToNotas(h);}catch(x){}closeM();loadDraft();render();fastShown=true;}catch(x){}}
+  }
   try{
-    try{const d=await api('boot',{days:hdDays()});applyData(d.load);hist=rowsToNotas(d.hist);try{localStorage.setItem('mrr-cache',JSON.stringify(d.load));}catch(x){}}
+    try{const d=await api('boot',{days:hdDays()});applyData(d.load);hist=rowsToNotas(d.hist);try{localStorage.setItem('mrr-cache',JSON.stringify(d.load));if(Array.isArray(d.hist)&&d.hist.length<500)localStorage.setItem('mrr-histc',JSON.stringify(d.hist));else localStorage.removeItem('mrr-histc');}catch(x){}}
     catch(e){if(e.message!=='Aksi tidak dikenal')throw e;applyData(await api('load'));loadHist();}
     try{sessionStorage.setItem('mrr-pin',PIN);}catch(e){}
-    closeM();OFF=false;setSt('● Terhubung');loadDraft();render();flushQ();qStatus();
+    if(!fastShown)closeM();OFF=false;setSt('● Terhubung');loadDraft();render();flushQ();qStatus();
     BIOLOGIN=false;if(bioOK()&&!bioGet())toast('Mau masuk pakai sidik jari?',['Aktifkan',bioEnable]);
   }catch(e){
     if(e.srv){try{sessionStorage.removeItem('mrr-pin');}catch(x){}}
@@ -731,6 +749,7 @@ function renderLap(){
   const rows=LR.map(r=>({id:String(r[0]),at:new Date(r[1]),jenis:r[2],item:String(r[3]),nama:r[4],q:Number(r[6])||0,jual:Number(r[7])||0,untung:Number(r[9])||0,st:r[12]})).filter(r=>r.st!='Void'&&r.at>=a&&r.at<=b);
   const om=rows.reduce((x,r)=>x+r.jual,0),un=rows.reduce((x,r)=>x+r.untung,0),nn=new Set(rows.map(r=>r.id)).size;
   $('lc').innerHTML=`<div><span>Omzet</span><b>${fmt(om)}</b></div><div><span>Untung</span><b>${U(un)}</b></div><div><span>Nota</span><b>${nn}</b></div>`;
+  const lf0=$('lf').value,lt0=$('lt').value;
   const day={},iso=d=>d.toLocaleDateString('en-CA'),D=k=>new Date(k+'T00:00:00'),todayK=iso(new Date());
   const keyOf=r=>r.item=='BEBAS'?'BEBAS|'+r.nama:(r.item||r.nama),katOf=r=>KAT[r.item]||(r.item=='BEBAS'?'Item Bebas':'Lainnya'),nameOf=r=>NAMA[r.item]||r.nama;
   const gi={};
@@ -744,6 +763,8 @@ function renderLap(){
   $('ho').textContent='Omzet harian'+(lgl?' · '+lgl:'');$('hu').textContent='Untung harian'+(lgl?' · '+lgl:'');
   const crows=!LG?rows:rows.filter(r=>r.jenis=='Item'&&(LG[0]=='k'?katOf(r)==LG.slice(2):keyOf(r)==LG.slice(2)));
   const dkAll=[...new Set(rows.map(r=>iso(r.at)))].sort();
+  if(lf0||lt0)$('lrg').open=true;
+  $('lrg').querySelector('summary').textContent='Rentang tanggal'+((lf0||lt0)?' · aktif':'');
   crows.forEach(r=>{const k=iso(r.at),o=day[k]=day[k]||{Jasa:0,Barang:0,PPOB:0,Tip:0,un:0,n:new Set()};o[grp(r.item,r.jenis)]+=r.jual;o.un+=r.untung;o.n.add(r.id);});
   LDAY=day;
   const dk=Object.keys(day).sort(),lf=$('lf').value,lt=$('lt').value;
@@ -762,7 +783,7 @@ function renderLap(){
     const vals=list.map(f).filter(v=>v!=null);
     const mx0=Math.max(...vals,1),mn0=Math.min(...vals,0);
     const pw=Math.pow(10,Math.floor(Math.log10(mx0/4))),st=[1,2,2.5,5,10].map(m=>m*pw).find(v=>v*4>=mx0),top=st*4,bot=mn0<0?-Math.ceil(-mn0/st)*st:0;
-    const AX=Math.round(58*(+TH.fs||1)),H=210,B=32,T=12,PX=14,W=Math.max(240,($('lch').clientWidth||320)-AX-8),ph=H-B-T,n=list.length;
+    const AX=Math.round(58*(+TH.fs||1)),H=180,B=32,T=12,PX=Math.round(24*(+TH.fs||1)),W=Math.max(240,($('lch').clientWidth||320)-AX-8),ph=H-B-T,n=list.length;
     const yy=v=>T+ph-(v-bot)/(top-bot)*ph,xx=i=>n>1?PX+i*(W-2*PX)/(n-1):W/2,stepW=n>1?(W-2*PX)/(n-1):W;
     const fk=v=>{const a=Math.abs(v);return a>=1e6?(a/1e6).toFixed(a%1e6?1:0).replace('.',',')+' jt':a>=1000?(Math.round(a/100)/10).toString().replace('.',',')+' rb':String(a);};
     const HR=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
@@ -795,7 +816,7 @@ function renderLap(){
     const dot=(i,k)=>`<circle cx="${xx(i).toFixed(1)}" cy="${yy(f(k)).toFixed(1)}" r="3.5" class="${dc}" pointer-events="none"/>`;
     if(n<=31)list.forEach((k,i)=>{if(f(k)!=null)sv+=dot(i,k);});
     else{const li=list.map(f).reduce((r,v,i)=>v==null?r:i,0);sv+=dot(li,list[li]);}
-    const lab=n<=8?1:Math.max(1,Math.ceil(44/Math.max(stepW,1)));
+    const lab=Math.max(1,Math.ceil(44*(+TH.fs||1)/Math.max(stepW,1)));
     list.forEach((k,i)=>{
       sv+=`<g class="bar" data-k="${k}"><rect x="${(xx(i)-stepW/2).toFixed(1)}" y="${T}" width="${stepW.toFixed(1)}" height="${ph+B}" fill="transparent"/></g>`;
       if(i%lab==0){
@@ -823,7 +844,7 @@ function renderLap(){
   const kats=['Semua',...new Set(Object.values(it).map(o=>o.kat))];
   $('lk').innerHTML=kats.map(k=>`<option${k==LK?' selected':''}>${esc(k)}</option>`).join('');
   const L=Object.values(it).filter(o=>LK=='Semua'||o.kat==LK).sort((x,y)=>LS=='un'?y.un-x.un:LS=='om'?y.om-x.om:y.q-x.q);
-  $('ltb').innerHTML=L.length?`<table><tr><th>Item</th><th>Terjual</th><th>Omzet</th><th>Untung</th></tr>${L.map(o=>`<tr><td>${esc(o.n)}<small>${esc(o.kat)}</small></td><td>${num(o.q)}</td><td>${num(o.om)}</td><td>${U(o.un)}</td></tr>`).join('')}</table>`:'<p class="empty">Tidak ada data.</p>';
+  $('ltb').innerHTML=L.length?`<div class="tw"><table><tr><th>Item</th><th>Terjual</th><th>Omzet</th><th>Untung</th></tr>${L.map(o=>`<tr><td>${esc(o.n)}<small>${esc(o.kat)}</small></td><td>${num(o.q)}</td><td>${num(o.om)}</td><td>${U(o.un)}</td></tr>`).join('')}</table></div>`:'<p class="empty">Tidak ada data.</p>';
 }
 document.addEventListener('change',e=>{if(['ls','lk','lf','lt','lg'].includes(e.target.id))renderLap();});
 let LDAY={};
