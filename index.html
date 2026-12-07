@@ -321,7 +321,7 @@ svg text.ax{font-size:calc(11px*min(var(--fs,1),1.08))}
 </div></section>
 <section id="stv" hidden><div class="hw">
 <div class="ic"><h4>Bisnis</h4><div class="idb"><span class="lg">M</span><div><b id="set-nama"></b><div class="s" id="set-alamat"></div><div class="s" id="set-wa"></div></div></div><div class="s" style="margin-top:8px">Struk: lebar <span id="set-lebar"></span> karakter &middot; penutup &ldquo;<span id="set-struk"></span>&rdquo;</div><p class="s">Identitas dan teks struk diubah lewat sheet Pengaturan di spreadsheet, lalu ketuk Muat ulang data.</p></div>
-<div class="ic"><h4>Tampilan</h4><div class="srow"><span>Mode tampilan</span><button id="md" data-a="mode"></button></div><div class="srow" style="display:block"><span>Ukuran huruf</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="fs" data-v="0.9">Kecil</button><button data-a="fs" data-v="1">Normal</button><button data-a="fs" data-v="1.15">Besar</button><button data-a="fs" data-v="1.3">Sangat besar</button></div></div><div class="srow" style="display:block"><span>Jenis huruf</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="ff" data-v="sys">Bawaan</button><button data-a="ff" data-v="klasik" style="font-family:Georgia,serif">Klasik</button><button data-a="ff" data-v="mono" style="font-family:ui-monospace,Menlo,monospace">Mono</button><button data-a="ff" data-v="ringkas" style="font-family:sans-serif-condensed,Arial Narrow,sans-serif">Ringkas</button></div><div class="fpv">Contoh: Dana 24.000 &middot; Rp25.000 &middot; Untung Rp1.000</div></div><div class="srow"><span>Warna</span><span class="hb"><button class="sw" data-a="pal" data-v="plum" style="background:#3A2F63" title="Plum"></button><button class="sw" data-a="pal" data-v="teal" style="background:#3E8574" title="Teal"></button><button class="sw" data-a="pal" data-v="terra" style="background:#D97D4A" title="Terakota"></button><button class="sw" data-a="pal" data-v="ocean" style="background:#1F5FA8" title="Biru"></button><button class="sw" data-a="pal" data-v="rose" style="background:#A5345C" title="Mawar"></button><button class="sw" data-a="pal" data-v="slate" style="background:#3B4A5A" title="Grafit"></button></span></div></div>
+<div class="ic"><h4>Tampilan</h4><div class="srow" style="display:block"><span>Mode tampilan</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="mset" data-v="light">Terang</button><button data-a="mset" data-v="dark">Gelap</button><button data-a="mset" data-v="auto">Otomatis</button></div><div class="s" style="margin-top:6px">Otomatis mengikuti pengaturan terang atau gelap di HP.</div></div><div class="srow" style="display:block"><span>Ukuran huruf</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="fs" data-v="0.9">Kecil</button><button data-a="fs" data-v="1">Normal</button><button data-a="fs" data-v="1.15">Besar</button><button data-a="fs" data-v="1.3">Sangat besar</button></div></div><div class="srow" style="display:block"><span>Jenis huruf</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="ff" data-v="sys">Bawaan</button><button data-a="ff" data-v="klasik" style="font-family:Georgia,serif">Klasik</button><button data-a="ff" data-v="mono" style="font-family:ui-monospace,Menlo,monospace">Mono</button><button data-a="ff" data-v="ringkas" style="font-family:sans-serif-condensed,Arial Narrow,sans-serif">Ringkas</button></div><div class="fpv">Contoh: Dana 24.000 &middot; Rp25.000 &middot; Untung Rp1.000</div></div><div class="srow"><span>Warna</span><span class="hb"><button class="sw" data-a="pal" data-v="plum" style="background:#3A2F63" title="Plum"></button><button class="sw" data-a="pal" data-v="teal" style="background:#3E8574" title="Teal"></button><button class="sw" data-a="pal" data-v="terra" style="background:#D97D4A" title="Terakota"></button><button class="sw" data-a="pal" data-v="ocean" style="background:#1F5FA8" title="Biru"></button><button class="sw" data-a="pal" data-v="rose" style="background:#A5345C" title="Mawar"></button><button class="sw" data-a="pal" data-v="slate" style="background:#3B4A5A" title="Grafit"></button></span></div></div>
 <div class="ic"><h4>Koneksi</h4><div class="srow"><span>Status</span><span id="st" class="st">&#9679; Mode uji</span></div><div class="srow"><span>Nota belum terkirim</span><span id="set-q" class="st"></span></div><div class="btns"><button id="qsend" data-a="qsend">Kirim sekarang</button><button data-a="refreshset">Muat ulang data</button></div></div>
 <div class="ic"><h4>Keamanan</h4><div class="btns"><button id="fp" data-a="fp">&#128274; Sidik jari</button><button data-a="lock">Kunci aplikasi</button></div></div>
 <div class="ic"><h4>Alat bantu</h4><div class="srow"><span>Mode latihan</span><button id="trbtn" data-a="train"></button></div><p class="s">Dipakai untuk mencoba atau mengajari tanpa menulis ke spreadsheet. Mati sendiri saat aplikasi dimuat ulang.</p><div class="srow"><span>Getar saat mengetuk</span><button id="hpbtn" data-a="hp"></button></div><div class="btns"><button data-a="healthck">Cek kesehatan data</button><button data-a="testprint">Tes cetak struk</button></div></div>
@@ -349,7 +349,7 @@ let PPOB=[],PPOBID=[],TIER=[],P={};
 // id, nama, kategori, harga jual, modal
 let ITEMS=[];
 const TABS=['Favorit','Jasa','PPOB','ATK'];
-const BUILD='2026.12.06-c';
+const BUILD='2026.12.07-d';
 let TRAIN=false;
 const ERRK='mrr-err';
 function logErr(m){try{const a=JSON.parse(localStorage.getItem(ERRK)||'[]');a.push({t:Date.now(),m:String(m).slice(0,300)});while(a.length>20)a.shift();localStorage.setItem(ERRK,JSON.stringify(a));}catch(x){}}
@@ -546,16 +546,19 @@ const TH={mode:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'
 const FFS={sys:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',klasik:'Georgia,"Noto Serif","Times New Roman",serif',mono:'ui-monospace,Menlo,Consolas,"Roboto Mono",monospace',ringkas:'"Roboto Condensed","Arial Narrow",sans-serif-condensed,system-ui,sans-serif'};
 try{Object.assign(TH,JSON.parse(localStorage.getItem('mrr-th')||'{}'));}catch(e){}
 function applyTheme(){
-  const r=document.documentElement;r.dataset.theme=TH.mode;r.dataset.pal=TH.pal;
+  const r=document.documentElement;
+  if(!['light','dark','auto'].includes(TH.mode))TH.mode='light';
+  r.dataset.theme=TH.mode=='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):TH.mode;r.dataset.pal=TH.pal;
   if(![0.9,1,1.15,1.3].includes(+TH.fs))TH.fs=1;if(!FFS[TH.ff])TH.ff='sys';
   r.style.setProperty('--fs',TH.fs);r.style.setProperty('--ff',FFS[TH.ff]);setTimeout(setHH,0);
   document.querySelectorAll('[data-a=fs]').forEach(x=>x.classList.toggle('on',+x.dataset.v==TH.fs));
   document.querySelectorAll('[data-a=ff]').forEach(x=>x.classList.toggle('on',x.dataset.v==TH.ff));
-  $('md').textContent=TH.mode=='dark'?'☀ Mode terang':'☾ Mode gelap';
+  document.querySelectorAll('[data-a=mset]').forEach(x=>x.classList.toggle('on',x.dataset.v==TH.mode));
   document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x.dataset.v==TH.pal));
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=getComputedStyle(r).getPropertyValue('--pri').trim()||'#3A2F63';
   try{localStorage.setItem('mrr-th',JSON.stringify(TH));}catch(e){}
 }
+try{const mq=matchMedia('(prefers-color-scheme: dark)'),f=()=>{if(TH.mode=='auto')applyTheme();};if(mq.addEventListener)mq.addEventListener('change',f);else if(mq.addListener)mq.addListener(f);}catch(e){}
 const hm=d=>`${p2(d.getDate())}/${p2(d.getMonth()+1)} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const nm=l=>l.t=='svc'?`${SHORT[l.k]} ${l.q} lbr`:l.t=='item'?(l.q>1?`${l.n} x${l.q}`:l.n):l.n+(l.kr?' · '+(KN[l.kr]||l.kr):'')+(l.pf?' · '+l.pf:'');
 function strukOf(n,mark){const k=cart,a=SD,b=SM;cart=n.cart;SD=n.at;SM=mark;const s=struk();cart=k;SD=a;SM=b;return s;}
@@ -1094,7 +1097,7 @@ document.addEventListener('click',e=>{
     case'biol':bioLogin();break;
     case'login':PIN=$('pin').value.trim();b.disabled=true;b.textContent='Memuat…';loadAll();break;
     case'view':setView(b.dataset.v);break;
-    case'mode':TH.mode=TH.mode=='dark'?'light':'dark';applyTheme();break;
+    case'mset':TH.mode=b.dataset.v;applyTheme();break;
     case'cmin':b.closest('.cart').classList.toggle('min');break;
     case'shopen':if(cart.length)$('sh').hidden=false;break;
     case'shx':$('sh').hidden=true;break;
