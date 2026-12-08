@@ -351,7 +351,7 @@ html[data-rm="1"] *,html[data-rm="1"] *::before,html[data-rm="1"] *::after{anima
 <div class="ic"><h4>Tampilan</h4><div class="srow" style="display:block"><span>Mode tampilan</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="mset" data-v="light">Terang</button><button data-a="mset" data-v="dark">Gelap</button><button data-a="mset" data-v="auto">Otomatis</button></div><div class="s" style="margin-top:6px">Otomatis mengikuti pengaturan terang atau gelap di HP.</div></div><div class="srow" style="display:block"><span>Ukuran huruf</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="fs" data-v="0.9">Kecil</button><button data-a="fs" data-v="1">Normal</button><button data-a="fs" data-v="1.15">Besar</button><button data-a="fs" data-v="1.3">Sangat besar</button></div></div><div class="srow" style="display:block"><span>Jenis huruf</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="ff" data-v="sys">Bawaan</button><button data-a="ff" data-v="klasik" style="font-family:Georgia,serif">Klasik</button><button data-a="ff" data-v="mono" style="font-family:ui-monospace,Menlo,monospace">Mono</button><button data-a="ff" data-v="ringkas" style="font-family:sans-serif-condensed,Arial Narrow,sans-serif">Ringkas</button></div><div class="fpv">Contoh: Dana 24.000 &middot; Rp25.000 &middot; Untung Rp1.000</div></div><div class="srow" style="display:block"><span>Kerapatan tombol</span><div class="seg" style="margin-top:8px"><button data-a="gd" data-v="lega">Lega</button><button data-a="gd" data-v="normal">Normal</button><button data-a="gd" data-v="rapat">Rapat</button></div></div><div class="srow"><span>Gelap pekat (hitam)</span><button id="oledbtn" data-a="oled"></button></div><div class="s">Berlaku saat mode gelap. Hemat baterai di layar AMOLED.</div><div class="srow"><span>Kurangi animasi</span><button id="rmbtn" data-a="rm"></button></div><div class="srow"><span>Warna</span><span class="hb"><button class="sw" data-a="pal" data-v="plum" style="background:#3A2F63" title="Plum"></button><button class="sw" data-a="pal" data-v="teal" style="background:#3E8574" title="Teal"></button><button class="sw" data-a="pal" data-v="terra" style="background:#D97D4A" title="Terakota"></button><button class="sw" data-a="pal" data-v="ocean" style="background:#1F5FA8" title="Biru"></button><button class="sw" data-a="pal" data-v="rose" style="background:#A5345C" title="Mawar"></button><button class="sw" data-a="pal" data-v="slate" style="background:#3B4A5A" title="Grafit"></button></span></div></div>
 <div class="ic"><h4>Koneksi</h4><div class="srow"><span>Status</span><span id="st" class="st">&#9679; Mode uji</span></div><div class="srow"><span>Nota belum terkirim</span><span id="set-q" class="st"></span></div><div class="btns"><button id="qsend" data-a="qsend">Kirim sekarang</button><button data-a="refreshset">Muat ulang data</button></div></div>
 <div class="ic"><h4>Keamanan</h4><div class="btns"><button id="fp" data-a="fp">&#128274; Sidik jari</button><button data-a="lock">Kunci aplikasi</button></div></div>
-<div class="ic"><h4>Alat bantu</h4><div class="srow"><span>Mode latihan</span><button id="trbtn" data-a="train"></button></div><p class="s">Dipakai untuk mencoba atau mengajari tanpa menulis ke spreadsheet. Mati sendiri saat aplikasi dimuat ulang.</p><div class="srow"><span>Getar saat mengetuk</span><button id="hpbtn" data-a="hp"></button></div><div class="srow"><span>Bunyi saat nota tersimpan</span><button id="sndbtn" data-a="snd"></button></div><div class="btns"><button data-a="healthck">Cek kesehatan data</button><button data-a="testprint">Tes cetak struk</button></div></div>
+<div class="ic"><h4>Alat bantu</h4><div class="srow"><span>Mode latihan</span><button id="trbtn" data-a="train"></button></div><p class="s">Dipakai untuk mencoba atau mengajari tanpa menulis ke spreadsheet. Mati sendiri saat aplikasi dimuat ulang.</p><div class="srow"><span>Getar saat mengetuk</span><span><button data-a="hptest">Tes</button> <button id="hpbtn" data-a="hp"></button></span></div><div class="srow"><span>Bunyi saat nota tersimpan</span><button id="sndbtn" data-a="snd"></button></div><div class="btns"><button data-a="healthck">Cek kesehatan data</button><button data-a="testprint">Tes cetak struk</button></div></div>
 <div class="ic"><h4>Pengaturan awal</h4><div class="srow"><span>Tab Kasir awal</span><select id="pf-tab"><option value="Favorit">Favorit</option><option value="Jasa">Jasa</option><option value="PPOB">PPOB</option><option value="ATK">ATK</option></select></div><div class="srow"><span>Riwayat awal</span><select id="pf-hist"><option value="D">Hari ini</option><option value="W">Minggu ini</option><option value="M">Bulan ini</option><option value="all">Semua</option></select></div><div class="srow"><span>Laporan awal</span><select id="pf-lap"><option value="1">Hari ini</option><option value="W">Minggu ini</option><option value="M">Bulan ini</option><option value="A">Semua</option></select></div><p class="s">Berlaku saat aplikasi dibuka berikutnya.</p></div>
 <div class="ic"><h4>Tentang</h4><div class="s">MRR Kasir &middot; versi <span id="set-ver"></span></div><div class="srow"><span>Catatan error</span><span class="s" id="set-errn"></span></div><div class="s" id="set-errs"></div><div class="btns"><button data-a="copyinfo">Salin info</button><button data-a="clrerr">Hapus catatan</button></div><div class="btns"><a class="bl" href="https://docs.google.com/spreadsheets/d/1Fz__LrdsTSgxnXfjW3IQwJ5RMLFUaw91YL71wX-znWI" target="_blank" rel="noopener">Buka spreadsheet</a></div></div>
 </div></section>
@@ -376,7 +376,7 @@ let PPOB=[],PPOBID=[],TIER=[],P={};
 // id, nama, kategori, harga jual, modal
 let ITEMS=[];
 const TABS=['Favorit','Jasa','PPOB','ATK'];
-const BUILD='2026.12.08-e';
+const BUILD='2026.12.09-f';
 let TRAIN=false;
 const ERRK='mrr-err';
 function logErr(m){try{const a=JSON.parse(localStorage.getItem(ERRK)||'[]');a.push({t:Date.now(),m:String(m).slice(0,300)});while(a.length>20)a.shift();localStorage.setItem(ERRK,JSON.stringify(a));}catch(x){}}
@@ -384,7 +384,8 @@ const getErr=()=>{try{return JSON.parse(localStorage.getItem(ERRK)||'[]');}catch
 window.addEventListener('error',e=>logErr((e.message||'error')+(e.lineno?' @'+e.lineno:'')));
 window.addEventListener('unhandledrejection',e=>logErr('promise: '+((e.reason&&e.reason.message)||e.reason)));
 const HV=new Set(['svc','svcnew','item','ppobf','bebas','pay','ppadd','bebadd','pq','pw','favt','dec','inc','del','pm','qk','save']);
-const vib=()=>{if(TH.hp!==false&&navigator.vibrate){try{navigator.vibrate(12);}catch(x){}}};
+const vib=ms=>{if(TH.hp!==false&&navigator.vibrate){try{navigator.vibrate(ms||20);}catch(x){}}};
+const HV2=new Set(['ppadd','bebadd','save']);
 let FAV=[],FE=false;try{FAV=JSON.parse(localStorage.getItem('mrr-fav')||'[]');if(!Array.isArray(FAV))FAV=[];}catch(e){FAV=[];}
 
 let cart=[],active={},uid=0,tab='Favorit',pay={},hist=[],armed=false,tt,nid=0,view='kasir',SD=null,SM=false,fix=null,hq='',SU=true,prevQ={},BD=null,SRV=1;
@@ -453,7 +454,7 @@ function render(){
   $('lines').innerHTML=cart.length?cart.map(lineH).join(''):'<div class="empty"><div class="ei">🧾</div>Keranjang kosong<br><span class="s">Ketuk layanan atau barang untuk menambah.</span></div>';
   const cur={};let fl2=false;
   cart.forEach((l,i)=>{cur[l.id]=l.q;if(!(l.id in prevQ)||l.q>prevQ[l.id]){const e=$('lines').children[i];if(e){e.classList.add('fl');fl2=true;}}});
-  prevQ=cur;if(fl2){try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}}
+  prevQ=cur;
   saveDraft();
   $('sum').innerHTML=(t.round?`<div class="r s"><span>Pembulatan</span><span>${num(t.round)}</span></div>`:'')+`<div class="r tot"><span>Total</span><b>${fmt(t.total)}</b></div><div class="r s"><span>Untung</span><span>${U(t.untung)}</span></div>`;
   {const t2=totals();$('shl').innerHTML=$('lines').innerHTML;$('shs').innerHTML=$('sum').innerHTML;
@@ -565,7 +566,7 @@ function ding(){
 }
 function showDone(o){
   DONE_TXT=o.text||'';
-  if(TH.hp!==false&&navigator.vibrate){try{navigator.vibrate([18,50,18]);}catch(x){}}
+  if(TH.hp!==false&&navigator.vibrate){try{navigator.vibrate([30,60,30]);}catch(x){}}
   if(TH.snd)ding();
   M(`<div class="done"><div class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>${esc(o.title)}</h3><div class="big">${fmt(o.total)}</div>${o.kmb>0?`<div class="r"><span>Kembalian</span><b>${fmt(o.kmb)}</b></div>`:''}${o.tip>0?`<div class="r s"><span>Tip</span><span>${fmt(o.tip)}</span></div>`:''}<div class="r s"><span>Untung</span><span>${U(o.untung)}</span></div>${o.note?`<div class="s" style="color:var(--acc);margin-top:6px">${esc(o.note)}</div>`:''}<div class="btns"><button data-a="dprint">Cetak struk</button><button data-a="dshare">Bagikan</button></div><div class="btns"><button class="pri" data-a="close">Nota baru</button></div></div>`);
 }
@@ -1134,7 +1135,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');
   if(!b||b.tagName=='INPUT'||b.tagName=='SELECT')return;
   const a=b.dataset.a,id=+b.dataset.id,l=cart.find(x=>x.id==id);
-  if(HV.has(a))vib();
+  if(HV.has(a))vib(HV2.has(a)?35:20);
   switch(a){
     case'lp':LP=b.dataset.v;$('lf').value='';$('lt').value='';document.querySelectorAll('.lp [data-a="lp"]').forEach(x=>x.classList.toggle('on',x==b));renderLap();break;
     case'lrefresh':loadLap();break;
@@ -1174,6 +1175,7 @@ document.addEventListener('click',e=>{
       break;
     }
     case'tab':tab=b.dataset.v;FE=false;$('q').value='';render();{const g=$('grid');g.classList.remove('fade');void g.offsetWidth;g.classList.add('fade');}break;
+    case'hptest':if(!navigator.vibrate){toast('Browser ini tidak mendukung getaran (umum di iPhone).');break;}try{navigator.vibrate([60,80,60]);}catch(x){}toast('Getar dikirim. Kalau tidak terasa, cek pengaturan getaran atau umpan balik sentuh di HP.');break;
     case'gd':TH.gd=b.dataset.v;applyTheme();break;
     case'oled':TH.oled=!TH.oled;applyTheme();break;
     case'rm':TH.rm=!TH.rm;applyTheme();break;
