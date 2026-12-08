@@ -261,6 +261,33 @@ svg text.ax{font-size:calc(11px*min(var(--fs,1),1.08))}
 .bdbar .bdb{margin-left:auto;display:flex;gap:6px}
 .bdbar button{padding:6px 12px}
 .quick button.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+
+.bd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#grid.few .bd svg{width:22px;height:22px}
+.stat div{cursor:pointer;transition:transform .08s}
+.stat div:active{transform:scale(.97)}
+.fo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.fo button{padding:4px 12px}
+html[data-gd=lega] #grid,html[data-gd=lega] #grid.few{grid-template-columns:1fr}
+html[data-gd=rapat] #grid,html[data-gd=rapat] #grid.few{grid-template-columns:repeat(3,1fr)}
+html[data-gd=rapat] .tile{min-height:72px;padding:8px}
+html[data-gd=rapat] #grid.few .tile{min-height:80px;font-size:calc(13px*var(--fs,1))}
+:root[data-theme="dark"][data-oled="1"]{--bg:#000;--card:#0c0b10;--line:#24202e;--chip:#17141f;--okbg:#0d2220;--sh:none}
+button{transition:transform .08s}
+button:not(:disabled):active{transform:scale(.96)}
+.tile:active{transform:scale(.94)}
+.cbar{animation:up .22s ease-out}
+#grid.fade{animation:gfade .2s ease-out}
+@keyframes gfade{from{opacity:0;transform:translateY(5px)}}
+.done{text-align:center}
+.done .ck{width:68px;height:68px;margin:4px auto 8px;border-radius:50%;background:var(--okbg);display:grid;place-items:center;animation:ckpop .35s ease-out}
+.done .ck svg{width:36px;height:36px;fill:none;stroke:var(--pri);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.done .ck path{stroke-dasharray:1;stroke-dashoffset:0;animation:ckdraw .45s .15s ease-out backwards}
+@keyframes ckpop{from{transform:scale(.4);opacity:0}}
+@keyframes ckdraw{from{stroke-dashoffset:1}}
+.done .btns{margin-top:10px}
+html[data-rm="1"] *,html[data-rm="1"] *::before,html[data-rm="1"] *::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}}
 </style>
 </head>
 <body>
@@ -321,10 +348,10 @@ svg text.ax{font-size:calc(11px*min(var(--fs,1),1.08))}
 </div></section>
 <section id="stv" hidden><div class="hw">
 <div class="ic"><h4>Bisnis</h4><div class="idb"><span class="lg">M</span><div><b id="set-nama"></b><div class="s" id="set-alamat"></div><div class="s" id="set-wa"></div></div></div><div class="s" style="margin-top:8px">Struk: lebar <span id="set-lebar"></span> karakter &middot; penutup &ldquo;<span id="set-struk"></span>&rdquo;</div><p class="s">Identitas dan teks struk diubah lewat sheet Pengaturan di spreadsheet, lalu ketuk Muat ulang data.</p></div>
-<div class="ic"><h4>Tampilan</h4><div class="srow" style="display:block"><span>Mode tampilan</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="mset" data-v="light">Terang</button><button data-a="mset" data-v="dark">Gelap</button><button data-a="mset" data-v="auto">Otomatis</button></div><div class="s" style="margin-top:6px">Otomatis mengikuti pengaturan terang atau gelap di HP.</div></div><div class="srow" style="display:block"><span>Ukuran huruf</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="fs" data-v="0.9">Kecil</button><button data-a="fs" data-v="1">Normal</button><button data-a="fs" data-v="1.15">Besar</button><button data-a="fs" data-v="1.3">Sangat besar</button></div></div><div class="srow" style="display:block"><span>Jenis huruf</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="ff" data-v="sys">Bawaan</button><button data-a="ff" data-v="klasik" style="font-family:Georgia,serif">Klasik</button><button data-a="ff" data-v="mono" style="font-family:ui-monospace,Menlo,monospace">Mono</button><button data-a="ff" data-v="ringkas" style="font-family:sans-serif-condensed,Arial Narrow,sans-serif">Ringkas</button></div><div class="fpv">Contoh: Dana 24.000 &middot; Rp25.000 &middot; Untung Rp1.000</div></div><div class="srow"><span>Warna</span><span class="hb"><button class="sw" data-a="pal" data-v="plum" style="background:#3A2F63" title="Plum"></button><button class="sw" data-a="pal" data-v="teal" style="background:#3E8574" title="Teal"></button><button class="sw" data-a="pal" data-v="terra" style="background:#D97D4A" title="Terakota"></button><button class="sw" data-a="pal" data-v="ocean" style="background:#1F5FA8" title="Biru"></button><button class="sw" data-a="pal" data-v="rose" style="background:#A5345C" title="Mawar"></button><button class="sw" data-a="pal" data-v="slate" style="background:#3B4A5A" title="Grafit"></button></span></div></div>
+<div class="ic"><h4>Tampilan</h4><div class="srow" style="display:block"><span>Mode tampilan</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="mset" data-v="light">Terang</button><button data-a="mset" data-v="dark">Gelap</button><button data-a="mset" data-v="auto">Otomatis</button></div><div class="s" style="margin-top:6px">Otomatis mengikuti pengaturan terang atau gelap di HP.</div></div><div class="srow" style="display:block"><span>Ukuran huruf</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="fs" data-v="0.9">Kecil</button><button data-a="fs" data-v="1">Normal</button><button data-a="fs" data-v="1.15">Besar</button><button data-a="fs" data-v="1.3">Sangat besar</button></div></div><div class="srow" style="display:block"><span>Jenis huruf</span><div class="seg" style="margin-top:8px;flex-wrap:wrap"><button data-a="ff" data-v="sys">Bawaan</button><button data-a="ff" data-v="klasik" style="font-family:Georgia,serif">Klasik</button><button data-a="ff" data-v="mono" style="font-family:ui-monospace,Menlo,monospace">Mono</button><button data-a="ff" data-v="ringkas" style="font-family:sans-serif-condensed,Arial Narrow,sans-serif">Ringkas</button></div><div class="fpv">Contoh: Dana 24.000 &middot; Rp25.000 &middot; Untung Rp1.000</div></div><div class="srow" style="display:block"><span>Kerapatan tombol</span><div class="seg" style="margin-top:8px"><button data-a="gd" data-v="lega">Lega</button><button data-a="gd" data-v="normal">Normal</button><button data-a="gd" data-v="rapat">Rapat</button></div></div><div class="srow"><span>Gelap pekat (hitam)</span><button id="oledbtn" data-a="oled"></button></div><div class="s">Berlaku saat mode gelap. Hemat baterai di layar AMOLED.</div><div class="srow"><span>Kurangi animasi</span><button id="rmbtn" data-a="rm"></button></div><div class="srow"><span>Warna</span><span class="hb"><button class="sw" data-a="pal" data-v="plum" style="background:#3A2F63" title="Plum"></button><button class="sw" data-a="pal" data-v="teal" style="background:#3E8574" title="Teal"></button><button class="sw" data-a="pal" data-v="terra" style="background:#D97D4A" title="Terakota"></button><button class="sw" data-a="pal" data-v="ocean" style="background:#1F5FA8" title="Biru"></button><button class="sw" data-a="pal" data-v="rose" style="background:#A5345C" title="Mawar"></button><button class="sw" data-a="pal" data-v="slate" style="background:#3B4A5A" title="Grafit"></button></span></div></div>
 <div class="ic"><h4>Koneksi</h4><div class="srow"><span>Status</span><span id="st" class="st">&#9679; Mode uji</span></div><div class="srow"><span>Nota belum terkirim</span><span id="set-q" class="st"></span></div><div class="btns"><button id="qsend" data-a="qsend">Kirim sekarang</button><button data-a="refreshset">Muat ulang data</button></div></div>
 <div class="ic"><h4>Keamanan</h4><div class="btns"><button id="fp" data-a="fp">&#128274; Sidik jari</button><button data-a="lock">Kunci aplikasi</button></div></div>
-<div class="ic"><h4>Alat bantu</h4><div class="srow"><span>Mode latihan</span><button id="trbtn" data-a="train"></button></div><p class="s">Dipakai untuk mencoba atau mengajari tanpa menulis ke spreadsheet. Mati sendiri saat aplikasi dimuat ulang.</p><div class="srow"><span>Getar saat mengetuk</span><button id="hpbtn" data-a="hp"></button></div><div class="btns"><button data-a="healthck">Cek kesehatan data</button><button data-a="testprint">Tes cetak struk</button></div></div>
+<div class="ic"><h4>Alat bantu</h4><div class="srow"><span>Mode latihan</span><button id="trbtn" data-a="train"></button></div><p class="s">Dipakai untuk mencoba atau mengajari tanpa menulis ke spreadsheet. Mati sendiri saat aplikasi dimuat ulang.</p><div class="srow"><span>Getar saat mengetuk</span><button id="hpbtn" data-a="hp"></button></div><div class="srow"><span>Bunyi saat nota tersimpan</span><button id="sndbtn" data-a="snd"></button></div><div class="btns"><button data-a="healthck">Cek kesehatan data</button><button data-a="testprint">Tes cetak struk</button></div></div>
 <div class="ic"><h4>Pengaturan awal</h4><div class="srow"><span>Tab Kasir awal</span><select id="pf-tab"><option value="Favorit">Favorit</option><option value="Jasa">Jasa</option><option value="PPOB">PPOB</option><option value="ATK">ATK</option></select></div><div class="srow"><span>Riwayat awal</span><select id="pf-hist"><option value="D">Hari ini</option><option value="W">Minggu ini</option><option value="M">Bulan ini</option><option value="all">Semua</option></select></div><div class="srow"><span>Laporan awal</span><select id="pf-lap"><option value="1">Hari ini</option><option value="W">Minggu ini</option><option value="M">Bulan ini</option><option value="A">Semua</option></select></div><p class="s">Berlaku saat aplikasi dibuka berikutnya.</p></div>
 <div class="ic"><h4>Tentang</h4><div class="s">MRR Kasir &middot; versi <span id="set-ver"></span></div><div class="srow"><span>Catatan error</span><span class="s" id="set-errn"></span></div><div class="s" id="set-errs"></div><div class="btns"><button data-a="copyinfo">Salin info</button><button data-a="clrerr">Hapus catatan</button></div><div class="btns"><a class="bl" href="https://docs.google.com/spreadsheets/d/1Fz__LrdsTSgxnXfjW3IQwJ5RMLFUaw91YL71wX-znWI" target="_blank" rel="noopener">Buka spreadsheet</a></div></div>
 </div></section>
@@ -349,7 +376,7 @@ let PPOB=[],PPOBID=[],TIER=[],P={};
 // id, nama, kategori, harga jual, modal
 let ITEMS=[];
 const TABS=['Favorit','Jasa','PPOB','ATK'];
-const BUILD='2026.12.07-d';
+const BUILD='2026.12.08-e';
 let TRAIN=false;
 const ERRK='mrr-err';
 function logErr(m){try{const a=JSON.parse(localStorage.getItem(ERRK)||'[]');a.push({t:Date.now(),m:String(m).slice(0,300)});while(a.length>20)a.shift();localStorage.setItem(ERRK,JSON.stringify(a));}catch(x){}}
@@ -404,11 +431,11 @@ function render(){
   $('tabs').innerHTML=TABS.map(x=>`<button class="tab${x==tab?' on':''}" data-a="tab" data-v="${x}">${x}</button>`).join('');
   const all=[];
   Object.keys(SVC).forEach(k=>{
-    all.push({n:SVC[k][0],c:'Jasa',f:'S:'+k,h:`<button class="tile" data-a="svc" data-k="${k}"><i class="bd">${ini(SVC[k][0])}</i><span>${SVC[k][0]}</span><small>${SVC[k][1]=='tier'?'harga tier otomatis':fmt(SVC[k][3])+' per lembar'}</small></button>`});
+    all.push({n:SVC[k][0],c:'Jasa',f:'S:'+k,h:`<button class="tile" data-a="svc" data-k="${k}"><i class="bd">${icn(SVC[k][0])}</i><span>${SVC[k][0]}</span><small>${SVC[k][1]=='tier'?'harga tier otomatis':fmt(SVC[k][3])+' per lembar'}</small></button>`});
     if(k=='fk'||k=='bt'){const n=k=='fk'?'Fotokopi':'Bolak-balik';all.push({n:n+' baru',c:'Jasa',f:'N:'+k,h:`<button class="tile new" data-a="svcnew" data-k="${k}"><i class="bd">+</i><span>${n} baru</span><small>pekerjaan terpisah</small></button>`});}
   });
   all.push({n:'Item Bebas',c:'Jasa',f:'B',h:`<button class="tile new" data-a="bebas"><i class="bd">+</i><span>Item Bebas</span><small>nama dan harga diketik sendiri</small></button>`});
-  PPOB.forEach((p,i)=>all.push({n:p[0],c:'PPOB',f:'P:'+PPOBID[i],h:`<button class="tile pp" data-a="ppobf" data-i="${i}"><i class="bd">${ini(p[0])}</i><span>${p[0]}</span><small>admin ${fmt(p[1])}</small></button>`}));
+  PPOB.forEach((p,i)=>all.push({n:p[0],c:'PPOB',f:'P:'+PPOBID[i],h:`<button class="tile pp" data-a="ppobf" data-i="${i}"><i class="bd">${icn(p[0])}</i><span>${p[0]}</span><small>admin ${fmt(p[1])}</small></button>`}));
   ITEMS.forEach(x=>all.push({n:x[1],c:'ATK',k:x[2],f:'I:'+x[0],h:`<button class="tile${stkCls(x)}" data-a="item" data-i="${x[0]}"><i class="bd">${ini(x[1])}</i><span>${x[1]}</span><small>${fmt(x[3])} · ${stkTxt(x)}</small></button>`}));
   const q=$('q').value.trim().toLowerCase();
   const edTile=o=>{const on=FAV.includes(o.f);return Object.assign({},o,{k:o.c=='ATK'?'ATK \u00b7 '+o.k:o.c,h:o.h.replace(/data-a="[^"]*"/,`data-a="favt" data-f="${o.f}"`).replace('class="tile','class="fe'+(on?' fon':'')+' tile').replace('>','>'+`<em class="fst">${on?'\u2605':'\u2606'}</em>`)});};
@@ -416,11 +443,11 @@ function render(){
   let last='';
   $('grid').innerHTML=show.map(o=>{let h='';if(o.k&&o.k!=last&&!q){last=o.k;h=`<div class="gh">${o.k}</div>`;}return h+o.h;}).join('')||(tab=='Favorit'&&!q?'<p class="empty">Belum ada favorit. Ketuk <b>Atur favorit</b> untuk memilih tombol pintasan.</p>':'<p class="empty">Tidak ditemukan.</p>');
   $('grid').className=(!q&&tab!='ATK'&&tab!='Favorit')?'few':'';
-  $('sec').innerHTML=(q?'':`<div class="sc"><b>${tab=='Favorit'&&FE?'Atur favorit':SEC[tab][0]}</b><span>${tab=='Favorit'&&FE?'Ketuk item untuk menambah atau menghapus dari favorit.':SEC[tab][1]}</span></div>`)+(!q&&tab=='Favorit'?`<div class="lp"><button data-a="fave" class="${FE?'on':''}">${FE?'Selesai':'Atur favorit'}</button></div>`:'')+((tab=='Jasa'||q||(tab=='Favorit'&&!FE&&FAV.some(f=>f[0]=='S'||f[0]=='N')))?krChips():'');
+  $('sec').innerHTML=(q?'':`<div class="sc"><b>${tab=='Favorit'&&FE?'Atur favorit':SEC[tab][0]}</b><span>${tab=='Favorit'&&FE?'Ketuk item untuk menambah atau menghapus dari favorit.':SEC[tab][1]}</span></div>`)+(!q&&tab=='Favorit'?`<div class="lp"><button data-a="fave" class="${FE?'on':''}">${FE?'Selesai':'Atur favorit'}</button></div>`:'')+(!q&&tab=='Favorit'&&FE&&FAV.length?`<div class="ic"><h4>Urutan favorit</h4>${FAV.map((f,i)=>{const o=all.find(x=>x.f==f);return o?`<div class="fo"><span>${i+1}. ${esc(o.n)}</span><span><button data-a="favup" data-i="${i}"${i==0?' disabled':''}>\u25b2</button> <button data-a="favdn" data-i="${i}"${i==FAV.length-1?' disabled':''}>\u25bc</button></span></div>`:'';}).join('')}</div>`:'')+((tab=='Jasa'||q||(tab=='Favorit'&&!FE&&FAV.some(f=>f[0]=='S'||f[0]=='N')))?krChips():'');
   $('info').innerHTML=q?'':tab=='Jasa'?infoJ():tab=='PPOB'?infoP():'';
   const t=totals();
   const td=new Date().toDateString(),ok=hist.filter(n=>n.st!='Void'&&n.at.toDateString()==td),om=ok.reduce((a,n)=>a+n.total,0),un=ok.reduce((a,n)=>a+n.untung,0);
-  $('stat').innerHTML=`<div><span>Nota</span><b>${ok.length}</b></div><div><span>Omzet</span><b>${fmt(om)}</b></div><div><span>Untung</span><b>${U(un)}</b></div>`;
+  $('stat').innerHTML=`<div data-a="stat"><span>Nota</span><b>${ok.length}</b></div><div data-a="stat"><span>Omzet</span><b>${fmt(om)}</b></div><div data-a="stat"><span>Untung</span><b>${U(un)}</b></div>`;
   $('cn').textContent=cart.length||'';
   const lo=ITEMS.filter(x=>x[5]<=0||(x[6]>0&&x[5]<=x[6]));$('lowb').innerHTML=lo.length?`<button class="lowbtn" data-a="low">⚠ ${lo.length} barang menipis atau habis · lihat</button>`:'';
   $('lines').innerHTML=cart.length?cart.map(lineH).join(''):'<div class="empty"><div class="ei">🧾</div>Keranjang kosong<br><span class="s">Ketuk layanan atau barang untuk menambah.</span></div>';
@@ -526,13 +553,31 @@ function updatePay(){
   $('kmb').textContent=fmt(kmb);$('tip').textContent=fmt(pay.tip);
   $('sv').disabled=pay.recv<pay.total;$('nt').style.display=kmb>0?'':'none';
 }
+let DONE_TXT='',AC=null;
+function ding(){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const t=AC.currentTime,g=AC.createGain();g.connect(AC.destination);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.55);
+    [880,1318.5].forEach((f,i)=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=f;o.connect(g);o.start(t+i*0.09);o.stop(t+0.55);});
+  }catch(e){}
+}
+function showDone(o){
+  DONE_TXT=o.text||'';
+  if(TH.hp!==false&&navigator.vibrate){try{navigator.vibrate([18,50,18]);}catch(x){}}
+  if(TH.snd)ding();
+  M(`<div class="done"><div class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>${esc(o.title)}</h3><div class="big">${fmt(o.total)}</div>${o.kmb>0?`<div class="r"><span>Kembalian</span><b>${fmt(o.kmb)}</b></div>`:''}${o.tip>0?`<div class="r s"><span>Tip</span><span>${fmt(o.tip)}</span></div>`:''}<div class="r s"><span>Untung</span><span>${U(o.untung)}</span></div>${o.note?`<div class="s" style="color:var(--acc);margin-top:6px">${esc(o.note)}</div>`:''}<div class="btns"><button data-a="dprint">Cetak struk</button><button data-a="dshare">Bagikan</button></div><div class="btns"><button class="pri" data-a="close">Nota baru</button></div></div>`);
+}
 function saveLocal(){
   KRSEL='';
   const t=totals(),tip=pay.m=='QRIS'?0:pay.tip;
   hist.push({id:++nid,at:BD?bdAt():new Date(),total:t.total,untung:t.untung+tip,tip,m:pay.m,cart:JSON.parse(JSON.stringify(cart)),st:'Aktif'});
   if(fix){const o=hist.find(x=>x.id==fix);if(o)o.rep=nid;fix=null;}
+  const nn=hist[hist.length-1],kb=pay.m=='QRIS'?0:Math.max(0,pay.recv-t.total-tip),tx=strukOf(nn);
   cart=[];active={};closeM();render();
-  toast(`Tersimpan${BD?' untuk '+bdLabel():''} · Total ${fmt(t.total)} · Untung ${U(t.untung+tip)}${tip&&SU?` termasuk tip ${fmt(tip)}`:''}`);setSt('Menyimpan…');setTimeout(()=>{const n=new Date();setSt('✓ Tersimpan '+p2(n.getHours())+':'+p2(n.getMinutes()));},500);
+  showDone({title:'Tersimpan',total:t.total,kmb:kb,tip,untung:t.untung+tip,text:tx,note:BD?'Dicatat untuk '+bdLabel():''});
+  setSt('Menyimpan…');setTimeout(()=>{const n=new Date();setSt('✓ Tersimpan '+p2(n.getHours())+':'+p2(n.getMinutes()));},500);
 }
 
 const p2=n=>String(n).padStart(2,'0');
@@ -541,8 +586,11 @@ const setSt=t=>{$('st').textContent=t;const d=$('hdot');d.title=t;d.className='h
 const SEC={Favorit:['Favorit','Pintasan untuk yang paling sering dijual.'],Jasa:['Layanan cetak & fotokopi','Harga tier dihitung otomatis dari jumlah sisi; print memakai harga tetap per lembar.'],PPOB:['Pembayaran digital','Isi detail transaksi di formulir. Untung = biaya admin + hemat promo.'],ATK:['Alat tulis & kantor','Ketuk barang untuk menambah; kategori tampil sebagai sub-judul.']};
 const infoJ=()=>`<div class="ic"><h4>Daftar harga jasa</h4><div class="rw"><div><span>Fotokopi 1 lembar</span><b>500</b></div><div><span>2–3 lembar</span><b>1.000</b></div><div><span>4 lembar</span><b>1.500</b></div><div><span>5–6 lembar</span><b>2.000</b></div><div><span>7+ lembar</span><b>300/lembar</b></div><div><span>Print hitam putih</span><b>500</b></div><div><span>Print warna penuh</span><b>2.000</b></div><div><span>Print warna setengah</span><b>1.500</b></div><div><span>Print warna sedikit</span><b>1.000</b></div></div><div class="s">Stok kertas: A4 ${STK['KRT-001']??'-'} lembar · F4 ${STK['KRT-002']??'-'} lembar</div><div class="s">Bolak-balik dihitung per sisi dengan tabel yang sama. Bawa kertas sendiri: potongan ${fmt(KJ)} per lembar. Total jasa dibulatkan ke atas Rp500.</div></div>`;
 const infoP=()=>`<div class="ic"><h4>Biaya admin per jenis</h4><div class="rw">${PPOB.map(p=>`<div><span>${p[0]}</span><b>+${num(p[1])}</b></div>`).join('')}</div><div class="s">Harga jual = harga normal + admin. Modal terisi otomatis sama dengan harga normal; ubah kalau ada promo.</div></div>`;
+const IK={wallet:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',signal:'<path d="M5 18v-2M10 18v-5M15 18v-8M20 18V6"/>',bolt:'<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',bill:'<path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21z"/><path d="M13 7l-3 4h3l-2 3.5"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',cash:'<rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',bank:'<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',flip:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',print:'<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>',printc:'<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/><circle cx="17" cy="12" r=".8"/>'};
+const IKR=[[/top-?up|e-?wallet/,'wallet'],[/pulsa/,'phone'],[/paket data|data/,'signal'],[/token/,'bolt'],[/listrik/,'bill'],[/tv|internet|kabel/,'tv'],[/withdraw|tarik/,'cash'],[/transfer/,'bank'],[/bolak/,'flip'],[/fotokopi/,'copy'],[/warna/,'printc'],[/print/,'print']];
+const icn=n=>{const l=String(n).toLowerCase(),m=IKR.find(x=>x[0].test(l));return m?`<svg viewBox="0 0 24 24" aria-hidden="true">${IK[m[1]]}</svg>`:ini(n);};
 const ini=s=>s.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-const TH={mode:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',pal:'plum',fs:1,ff:'sys',hp:true};
+const TH={mode:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',pal:'plum',fs:1,ff:'sys',hp:true,gd:'normal',oled:false,snd:false,rm:false};
 const FFS={sys:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',klasik:'Georgia,"Noto Serif","Times New Roman",serif',mono:'ui-monospace,Menlo,Consolas,"Roboto Mono",monospace',ringkas:'"Roboto Condensed","Arial Narrow",sans-serif-condensed,system-ui,sans-serif'};
 try{Object.assign(TH,JSON.parse(localStorage.getItem('mrr-th')||'{}'));}catch(e){}
 function applyTheme(){
@@ -554,6 +602,10 @@ function applyTheme(){
   document.querySelectorAll('[data-a=fs]').forEach(x=>x.classList.toggle('on',+x.dataset.v==TH.fs));
   document.querySelectorAll('[data-a=ff]').forEach(x=>x.classList.toggle('on',x.dataset.v==TH.ff));
   document.querySelectorAll('[data-a=mset]').forEach(x=>x.classList.toggle('on',x.dataset.v==TH.mode));
+  if(!['lega','normal','rapat'].includes(TH.gd))TH.gd='normal';
+  r.dataset.gd=TH.gd;r.dataset.oled=TH.oled?'1':'0';r.dataset.rm=TH.rm?'1':'0';
+  document.querySelectorAll('[data-a=gd]').forEach(x=>x.classList.toggle('on',x.dataset.v==TH.gd));
+  [['oledbtn',TH.oled],['rmbtn',TH.rm],['sndbtn',TH.snd]].forEach(([i,v])=>{const e=$(i);if(e)e.textContent=v?'Aktif':'Mati';});
   document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x.dataset.v==TH.pal));
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=getComputedStyle(r).getPropertyValue('--pri').trim()||'#3A2F63';
   try{localStorage.setItem('mrr-th',JSON.stringify(TH));}catch(e){}
@@ -689,7 +741,7 @@ function boot(){
 const JSA={fk:'JSA-001',fs:'JSA-002',bt:'JSA-003',bs:'JSA-004',pb:'JSA-005',pw:'JSA-006',ph:'JSA-007',ps:'JSA-008'};
 const KID={A4:'KRT-001',F4:'KRT-002',TANPA:'TANPA'};
 async function save(){
-  if(TRAIN){const t0=totals();KRSEL='';fix=null;cart=[];active={};closeM();render();toast('Mode latihan: nota tidak disimpan. Total '+fmt(t0.total));return;}
+  if(TRAIN){const t0=totals(),tx=struk(),kb=pay.m=='QRIS'?0:Math.max(0,pay.recv-t0.total-pay.tip);KRSEL='';fix=null;cart=[];active={};closeM();render();showDone({title:'Latihan selesai',total:t0.total,kmb:kb,tip:0,untung:t0.untung,text:tx,note:'Mode latihan: tidak disimpan ke spreadsheet.'});return;}
   const t=totals(),tip=pay.m=='QRIS'?0:pay.tip,rows=[];
   cart.forEach(l=>{
     const c=calc(l);
@@ -1121,7 +1173,15 @@ document.addEventListener('click',e=>{
       }).catch(e=>{b.disabled=false;toast('Gagal void: '+e.message);});
       break;
     }
-    case'tab':tab=b.dataset.v;FE=false;$('q').value='';render();break;
+    case'tab':tab=b.dataset.v;FE=false;$('q').value='';render();{const g=$('grid');g.classList.remove('fade');void g.offsetWidth;g.classList.add('fade');}break;
+    case'gd':TH.gd=b.dataset.v;applyTheme();break;
+    case'oled':TH.oled=!TH.oled;applyTheme();break;
+    case'rm':TH.rm=!TH.rm;applyTheme();break;
+    case'snd':TH.snd=!TH.snd;applyTheme();if(TH.snd)ding();break;
+    case'favup':case'favdn':{const i=+b.dataset.i,j=a=='favup'?i-1:i+1;if(j>=0&&j<FAV.length){const t=FAV[i];FAV[i]=FAV[j];FAV[j]=t;try{localStorage.setItem('mrr-fav',JSON.stringify(FAV));}catch(x){}render();}break;}
+    case'stat':LP='1';$('lf').value='';$('lt').value='';document.querySelectorAll('.lp [data-a="lp"]').forEach(x=>x.classList.toggle('on',x.dataset.v=='1'));setView('laporan');break;
+    case'dprint':printStruk(DONE_TXT);break;
+    case'dshare':shareStruk(DONE_TXT);break;
     case'testprint':printStruk(testStruk());break;
     case'qsend':{
       if(!qGet().length){toast('Tidak ada nota tertunda.');break;}
